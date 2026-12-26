@@ -470,4 +470,42 @@ document.addEventListener("click",e=>{
     gsiaRep=null; gsiaBar.style.display="none";
   }
 },true);
+// ===== GSIA-CHAT V4 APPUI LONG COPIER =====
+let gsiaTimer=null;
+function gsiaToast(t){
+  const d=document.createElement("div"); d.textContent=t;
+  d.style.cssText="position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:10000;background:#0b3d27;color:#f5d76e;padding:10px 18px;border-radius:25px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.4)";
+  document.body.appendChild(d); setTimeout(()=>d.remove(),2000);
+}
+function gsiaCopier(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>gsiaToast("📋 Message copié !")).catch(()=>gsiaCopier2(txt));
+  }else gsiaCopier2(txt);
+}
+function gsiaCopier2(txt){
+  const ta=document.createElement("textarea"); ta.value=txt;
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy");gsiaToast("📋 Message copié !");}catch(e){prompt("Copie ce texte :",txt);}
+  ta.remove();
+}
+function gsiaMenu(el){
+  const txt=el.innerText.replace(/[↩️🗑️]/g,"").trim();
+  if(navigator.vibrate)navigator.vibrate(80);
+  el.style.outline="3px solid #d4af37";
+  setTimeout(()=>el.style.outline="",1500);
+  const choix=prompt("📋 "+txt.slice(0,80)+"\n\n1 = Copier le message\n2 = Annuler\n\nÉcris 1 pour copier");
+  if(choix==="1")gsiaCopier(txt);
+}
+const gsiaZone=document.getElementById("msgs");
+if(gsiaZone){
+  gsiaZone.addEventListener("touchstart",e=>{
+    const el=e.target.closest("#msgs>*"); if(!el)return;
+    gsiaTimer=setTimeout(()=>gsiaMenu(el),600);
+  },{passive:true});
+  ["touchend","touchmove","touchcancel"].forEach(ev=>
+    gsiaZone.addEventListener(ev,()=>clearTimeout(gsiaTimer),{passive:true}));
+  gsiaZone.addEventListener("contextmenu",e=>{
+    const el=e.target.closest("#msgs>*"); if(el){e.preventDefault();gsiaMenu(el);}
+  });
+}
 </script></body></html>
