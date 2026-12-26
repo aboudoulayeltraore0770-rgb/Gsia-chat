@@ -528,4 +528,70 @@ function gsiaMultiligne(){
 }
 gsiaMultiligne();
 new MutationObserver(gsiaMultiligne).observe(document.body,{childList:true,subtree:true});
+// ===== GSIA-CHAT V6 REACTIONS ANIMEES + STICKERS =====
+const gsiaAnim=document.createElement("style");
+gsiaAnim.textContent="@keyframes gsiaPop{0%{transform:scale(.3) translateY(0);opacity:1}60%{transform:scale(2.2) translateY(-60px)}100%{transform:scale(1.6) translateY(-130px);opacity:0}}@keyframes gsiaPluie{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(105vh) rotate(360deg);opacity:.2}}";
+document.head.appendChild(gsiaAnim);
+function gsiaFlotte(emoji,x,y){
+  const s=document.createElement("div"); s.textContent=emoji;
+  s.style.cssText="position:fixed;left:"+x+"px;top:"+y+"px;z-index:10001;font-size:44px;pointer-events:none;animation:gsiaPop 1.4s ease-out forwards";
+  document.body.appendChild(s); setTimeout(()=>s.remove(),1450);
+}
+function gsiaPluieFleurs(){
+  ["🌸","🌺","🌼","💐","✨"].forEach((f,i)=>{
+    for(let j=0;j<6;j++){
+      const s=document.createElement("div"); s.textContent=f;
+      s.style.cssText="position:fixed;top:-40px;left:"+(Math.random()*95)+"vw;z-index:10001;font-size:"+(24+Math.random()*26)+"px;pointer-events:none;animation:gsiaPluie "+(2.2+Math.random()*1.6)+"s linear forwards";
+      document.body.appendChild(s); setTimeout(()=>s.remove(),4000);
+    }
+  });
+}
+function gsiaReactions(el){
+  if(el.dataset.gsiaV6)return; el.dataset.gsiaV6=1;
+  const zone=document.createElement("span");
+  zone.style.cssText="display:block;margin-top:3px;font-size:17px";
+  ["❤️","😂","👍","🙏","🔥","🌸","😮"].forEach(em=>{
+    const b=document.createElement("span"); b.textContent=em+" ";
+    b.style.cursor="pointer";
+    b.onclick=e=>{e.stopPropagation();
+      gsiaFlotte(em,e.clientX-20,e.clientY-30);
+      if(em==="🌸")gsiaPluieFleurs();
+      if(navigator.vibrate)navigator.vibrate(60);
+      const c=document.createElement("b"); c.textContent=" "+em+"1";
+      c.style.cssText="background:#fff3cd;border-radius:12px;padding:1px 7px;font-size:13px";
+      zone.appendChild(c);
+    };
+    zone.appendChild(b);
+  });
+  el.appendChild(zone);
+}
+const gsiaM6=document.getElementById("msgs");
+if(gsiaM6){
+  [...gsiaM6.children].forEach(gsiaReactions);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)gsiaReactions(n);})))
+  .observe(gsiaM6,{childList:true});
+}
+// Bouton stickers
+const gsiaBtnSt=document.createElement("button");
+gsiaBtnSt.textContent="🌸 Stickers";
+gsiaBtnSt.style.cssText="position:fixed;bottom:85px;left:12px;z-index:9999;background:linear-gradient(135deg,#ff8fab,#ffc2d4);color:#7a1030;border:none;border-radius:30px;padding:10px 14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35)";
+document.body.appendChild(gsiaBtnSt);
+const gsiaPanel=document.createElement("div");
+gsiaPanel.style.cssText="display:none;position:fixed;bottom:135px;left:10px;right:10px;z-index:9999;background:#fff;border-radius:18px;padding:14px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+gsiaPanel.innerHTML="<b>Choisis ton sticker, il part tout seul 👇</b><br><br>";
+["💐","🌸🌸🌸","👏👏👏","🔥🔥🔥","❤️❤️❤️","😂😂😂","🙏🙏🙏","🎉🎉🎉","👍👍👍","⭐⭐⭐"].forEach(st=>{
+  const b=document.createElement("span"); b.textContent=st;
+  b.style.cssText="display:inline-block;font-size:30px;margin:7px;cursor:pointer;background:#fff8e1;border-radius:14px;padding:8px 12px";
+  b.onclick=()=>{
+    gsiaPanel.style.display="none";
+    if(st.includes("🌸")||st.includes("💐"))gsiaPluieFleurs();
+    const inp=[...document.querySelectorAll("textarea,input[type=text]")].filter(e=>e.offsetParent!==null).pop();
+    if(inp){inp.value=st;inp.dispatchEvent(new Event("input",{bubbles:true}));}
+    const btn=[...document.querySelectorAll("button")].find(b=>/envoyer|➤|▶/i.test(b.textContent));
+    if(btn)setTimeout(()=>btn.click(),150);
+  };
+  gsiaPanel.appendChild(b);
+});
+document.body.appendChild(gsiaPanel);
+gsiaBtnSt.onclick=()=>{gsiaPanel.style.display=gsiaPanel.style.display==="none"?"block":"none";};
 </script></body></html>
