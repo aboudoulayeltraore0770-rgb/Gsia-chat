@@ -313,4 +313,67 @@ function filmerBuzz(){
  };
  recBuzz.start();document.getElementById("btnFilmer").textContent="⏹️";
  document.getElementById("buzzInfo").textContent="🔴 Ça filme... reclique ⏹️ pour publier";
- timerBuzz=setTimeout(()=>{if(recB
+ timerBuzz=setTimeout(()=>{if(recBuzz.state=="recording")recBuzz.stop()},15000);
+}
+let pc=null,fluxLocal=null,appelId=null,appelEntrant=null;
+const serveurs={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+function appelerQui(){
+ const nom=prompt("📹 Appel vidéo : nom exact de la personne connectée");
+ if(!nom||!nom.trim())return;autrePrive=nom.trim();appeler();
+}
+async function preparerPC(){
+ pc=new RTCPeerConnection(serveurs);
+ fluxLocal=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+ document.getElementById("local").srcObject=fluxLocal;
+ fluxLocal.getTracks().forEach(t=>pc.addTrack(t,fluxLocal));
+ pc.ontrack=e=>document.getElementById("distant").srcObject=e.streams[0];
+}
+function montrerAppel(txt,rep){
+ document.getElementById("appel").style.display="flex";
+ document.getElementById("appelInfo").textContent=txt;
+ document.getElementById("repondre").style.display=rep?"block":"none";
+}
+async function appeler(){
+ try{
+  montrerAppel("📹 Appel vers "+autrePrive+"...",false);await preparerPC();
+  const ref=db.collection("appels").doc();appelId=ref.id;
+  pc.onicecandidate=e=>{if(e.candidate)ref.collection("candidatsAppelant").add(e.candidate.toJSON())};
+  const offre=await pc.createOffer();await pc.setLocalDescription(offre);
+  await ref.set({de:moi,a:autrePrive,statut:"sonne",offre:{type:offre.type,sdp:offre.sdp},
+   date:firebase.firestore.FieldValue.serverTimestamp()});
+  ref.onSnapshot(async s=>{const d=s.data();if(!d)return;
+   if(d.reponse&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(d.reponse));
+   if(d.statut=="termine")raccrocher(false)});
+  ref.collection("candidatsRepondeur").onSnapshot(s=>s.docChanges().forEach(c=>{
+   if(c.type=="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()))}));
+ }catch(e){alert("Caméra/micro refusés : "+e.message);raccrocher(false)}
+}
+function ecouterAppels(){
+ db.collection("appels").where("a","==",moi).where("statut","==","sonne")
+ .onSnapshot(s=>s.docChanges().forEach(c=>{
+  if(c.type=="added"){appelEntrant={id:c.doc.id,...c.doc.data()};
+   montrerAppel("📹 Appel vidéo entrant de "+appelEntrant.de,true)}}));
+}
+async function repondre(){
+ try{
+  document.getElementById("repondre").style.display="none";
+  document.getElementById("appelInfo").textContent="📹 En appel avec "+appelEntrant.de;
+  await preparerPC();appelId=appelEntrant.id;
+  const ref=db.collection("appels").doc(appelId);
+  pc.onicecandidate=e=>{if(e.candidate)ref.collection("candidatsRepondeur").add(e.candidate.toJSON())};
+  await pc.setRemoteDescription(new RTCSessionDescription(appelEntrant.offre));
+  const rep=await pc.createAnswer();await pc.setLocalDescription(rep);
+  await ref.update({reponse:{type:rep.type,sdp:rep.sdp},statut:"enCours"});
+  ref.collection("candidatsAppelant").onSnapshot(s=>s.docChanges().forEach(c=>{
+   if(c.type=="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()))}));
+  ref.onSnapshot(s=>{if(s.data()&&s.data().statut=="termine")raccrocher(false)});
+ }catch(e){alert("Erreur appel : "+e.message);raccrocher(false)}
+}
+function raccrocher(prevenir=true){
+ if(prevenir&&appelId)db.collection("appels").doc(appelId).update({statut:"termine"}).catch(()=>{});
+ if(pc)pc.close();pc=null;
+ if(fluxLocal)fluxLocal.getTracks().forEach(t=>t.stop());fluxLocal=null;
+ document.getElementById("appel").style.display="none";appelId=null;appelEntrant=null;
+}
+dessinerSalons();
+</script></body></html>
