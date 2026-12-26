@@ -594,4 +594,82 @@ gsiaPanel.innerHTML="<b>Choisis ton sticker, il part tout seul 👇</b><br><br>"
 });
 document.body.appendChild(gsiaPanel);
 gsiaBtnSt.onclick=()=>{gsiaPanel.style.display=gsiaPanel.style.display==="none"?"block":"none";};
+// ===== GSIA-CHAT V7 PROFIL + INBOX + MEMBRES =====
+function gsiaNoms(){
+  const noms=new Set();
+  document.querySelectorAll("#msgs>*").forEach(el=>{
+    const l=el.innerText.trim().split("\n")[0].replace(/[↩️🗑️❤️😂👍🙏🔥🌸😮]/g,"").trim();
+    const nom=l.replace(/\d{1,2}:\d{2}.*/,"").trim();
+    if(nom&&nom.length>1&&nom.length<35&&!/supprimé|Bienvenue/i.test(nom))noms.add(nom);
+  });
+  return [...noms];
+}
+function gsiaPanneau(titre,html){
+  let p=document.getElementById("gsiaPanel7");
+  if(p)p.remove();
+  p=document.createElement("div"); p.id="gsiaPanel7";
+  p.style.cssText="position:fixed;top:70px;left:10px;right:10px;z-index:10002;background:#fff;border-radius:18px;padding:16px;max-height:70vh;overflow-y:auto;box-shadow:0 10px 35px rgba(0,0,0,.45);color:#222";
+  p.innerHTML="<b style='font-size:18px'>"+titre+"</b><span style='float:right;font-size:20px;cursor:pointer' onclick='this.parentNode.remove()'>✖</span><hr>"+html;
+  document.body.appendChild(p);
+  return p;
+}
+function gsiaLigne(nom,action){
+  const initiale=nom.charAt(0).toUpperCase();
+  return "<div class='gsiaPers' data-nom=\""+nom.replace(/"/g,"")+"\" style='display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid #eee;cursor:pointer'>"
+  +"<div style='width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#0b3d27,#d4af37);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold'>"+initiale+"</div>"
+  +"<div><b>"+nom+"</b><br><small style='color:#888'>"+action+"</small></div></div>";
+}
+// Boutons
+const gsiaBar7=document.createElement("div");
+gsiaBar7.style.cssText="position:fixed;top:62px;right:8px;z-index:9998;display:flex;flex-direction:column;gap:7px";
+[["📥 Inbox","inbox"],["👥 Membres","membres"],["📷 Profil","profil"]].forEach(([txt,act])=>{
+  const b=document.createElement("button"); b.textContent=txt;
+  b.style.cssText="background:#0b3d27;color:#f5d76e;border:2px solid #d4af37;border-radius:25px;padding:7px 12px;font-weight:bold;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.35)";
+  b.onclick=()=>gsiaAction7(act);
+  gsiaBar7.appendChild(b);
+});
+document.body.appendChild(gsiaBar7);
+function gsiaAction7(act){
+  if(act==="membres"){
+    const noms=gsiaNoms();
+    gsiaPanneau("👥 Membres de ce salon ("+noms.length+")",
+      noms.length?noms.map(n=>gsiaLigne(n,"Membre du salon")).join(""):"Personne pour le moment, écris un message d'abord.");
+  }
+  if(act==="inbox"){
+    const noms=gsiaNoms();
+    const p=gsiaPanneau("📥 Mes discussions privées",
+      noms.length?noms.map(n=>gsiaLigne(n,"Clique pour discuter en privé 💬")).join(""):"Aucune personne vue pour le moment.");
+    p.querySelectorAll(".gsiaPers").forEach(d=>{
+      d.onclick=()=>{
+        const nom=d.dataset.nom; p.remove();
+        gsiaPanneau("💬 "+nom,gsiaLigne(nom,"Discussion privée en cours..."));
+        setTimeout(()=>{const x=document.getElementById("gsiaPanel7");if(x)x.remove();},1800);
+        const cible=[...document.querySelectorAll("#msgs>*")].find(el=>el.innerText.includes(nom));
+        if(cible)cible.click();
+      };
+    });
+  }
+  if(act==="profil"){
+    const photo=localStorage.getItem("gsiaPhoto")||"";
+    const p=gsiaPanneau("📷 Mon profil",
+      (photo?"<img src='"+photo+"' style='width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #d4af37;display:block;margin:8px auto'>":"<div style='font-size:70px;text-align:center'>👤</div>")
+      +"<p style='text-align:center'>Choisis ta photo de profil :</p>"
+      +"<input type='file' accept='image/*' id='gsiaFile7' style='width:100%'>");
+    p.querySelector("#gsiaFile7").onchange=e=>{
+      const f=e.target.files[0]; if(!f)return;
+      const r=new FileReader();
+      r.onload=()=>{localStorage.setItem("gsiaPhoto",r.result);gsiaAction7("profil");gsiaAvatar();};
+      r.readAsDataURL(f);
+    };
+  }
+}
+function gsiaAvatar(){
+  const photo=localStorage.getItem("gsiaPhoto"); if(!photo)return;
+  let a=document.getElementById("gsiaAvatar7");
+  if(!a){a=document.createElement("img");a.id="gsiaAvatar7";
+    a.style.cssText="position:fixed;top:62px;left:8px;z-index:9998;width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #d4af37;box-shadow:0 3px 10px rgba(0,0,0,.4)";
+    document.body.appendChild(a);}
+  a.src=photo;
+}
+gsiaAvatar();
 </script></body></html>
