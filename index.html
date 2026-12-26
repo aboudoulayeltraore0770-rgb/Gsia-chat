@@ -831,4 +831,62 @@ function gsiaTuilesEpingle(){
 }
 new MutationObserver(gsiaTuilesEpingle).observe(document.body,{childList:true,subtree:true});
 gsiaTuilesEpingle();
+// ===== GSIA-CHAT V11 CREATIONS IA VISIBLES =====
+function gsiaEnvoyerTexte(txt){
+  const inp=[...document.querySelectorAll("textarea,input[type=text]")].filter(e=>e.offsetParent!==null).pop();
+  if(!inp){alert(txt);return;}
+  inp.focus(); inp.value=txt;
+  inp.dispatchEvent(new Event("input",{bubbles:true}));
+  let btn=[...document.querySelectorAll("button")].find(b=>/envoyer|➤|▶|✈/i.test(b.textContent));
+  if(!btn&&inp.parentElement)btn=[...inp.parentElement.querySelectorAll("button")].pop();
+  setTimeout(()=>{if(btn)btn.click();
+    inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));},200);
+}
+function gsiaSauverCreation(txt){
+  const liste=JSON.parse(localStorage.getItem("gsiaCreations")||"[]");
+  liste.unshift({txt:txt,date:new Date().toLocaleString("fr-FR")});
+  localStorage.setItem("gsiaCreations",JSON.stringify(liste.slice(0,50)));
+}
+function gsiaCarteIA(type){
+  let txt="";
+  if(type==="invitation"){
+    const ev=prompt("💌 Carte d'invitation IA\n\nC'est quel événement ?"); if(!ev)return;
+    const nom=prompt("Au nom de qui ?");
+    const date=prompt("Quelle date et heure ?");
+    const lieu=prompt("Quel lieu ?");
+    txt="💌✨ CARTE D'INVITATION ✨💌\n━━━━━━━━━━━━━━\n🎉 "+ev+"\n👤 "+(nom||"")+"\n📅 "+(date||"")+"\n📍 "+(lieu||"")+"\n━━━━━━━━━━━━━━\nVous êtes cordialement invité(e) !\nVotre présence nous honorera 🙏\n✨ Créée avec GSIASTUDIO IA ✨";
+  }
+  if(type==="voeux"){
+    const prenom=prompt("🎊 Carte de vœux IA\n\nPour qui ? (prénom)"); if(!prenom)return;
+    const occ=prompt("Quelle occasion ?");
+    txt="🎊✨ CARTE DE VŒUX ✨🎊\n━━━━━━━━━━━━━━\n💐 Pour "+prenom+" 💐\n\n"+(occ||"Meilleurs vœux")+" !\nQue Dieu te bénisse, te donne la santé,\nla réussite et la prospérité 🙏\n━━━━━━━━━━━━━━\n✨ Créée avec GSIASTUDIO IA ✨";
+  }
+  if(type==="sante"){
+    const q=prompt("🏥 Santé IA\n\nÉcris ta question santé :"); if(!q)return;
+    txt="🏥 SANTÉ GSIA\n━━━━━━━━━━━━━━\n❓ "+q+"\n\n💡 Conseils généraux :\n💧 Bois assez d'eau chaque jour\n🥗 Mange équilibré\n😴 Dors 7 à 8 heures\n🚶 Bouge 30 minutes par jour\n🧼 Lave-toi souvent les mains\n\n⚠️ Si ça persiste, va au centre de santé.\n✨ GSIASTUDIO IA ✨";
+  }
+  if(!txt)return;
+  gsiaSauverCreation(txt);
+  const p=gsiaPanneau("🎨 Ta création IA",
+    "<div style='white-space:pre-wrap;background:linear-gradient(160deg,#fff8e1,#ffe4ec);border:3px solid #d4af37;border-radius:18px;padding:18px;text-align:center;font-size:16px;line-height:1.5'>"+txt+"</div>"
+    +"<button id='gsiaEnv11' style='width:100%;margin-top:12px;background:#0b3d27;color:#f5d76e;border:none;border-radius:12px;padding:14px;font-weight:bold;font-size:16px'>📤 Envoyer dans la discussion</button>"
+    +"<p style='text-align:center;color:#888'><small>Elle est aussi gardée dans 🎨 Créations en haut</small></p>");
+  p.querySelector("#gsiaEnv11").onclick=()=>{p.remove();gsiaEnvoyerTexte(txt);};
+}
+// Bouton Créations dans la barre du haut
+const gsiaFav=[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Favoris"));
+if(gsiaFav&&gsiaFav.parentElement){
+  const b=document.createElement("button"); b.textContent="🎨 Créations";
+  b.style.cssText="flex:none;background:#7a1030;color:#fff;border:1px solid #d4af37;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:bold";
+  b.onclick=()=>{
+    const liste=JSON.parse(localStorage.getItem("gsiaCreations")||"[]");
+    if(!liste.length){gsiaPanneau("🎨 Mes créations","<p style='text-align:center;padding:14px'>Aucune création pour le moment.<br>Appuie sur l'épingle 📎 → 💌 Invitation IA ou 🎊 Vœux IA.</p>");return;}
+    const p=gsiaPanneau("🎨 Mes créations ("+liste.length+")",
+      liste.map((c,i)=>"<div style='white-space:pre-wrap;background:#fff8e1;border:2px solid #d4af37;border-radius:14px;padding:12px;margin-bottom:10px;font-size:14px'>"+c.txt
+      +"<br><small style='color:#888'>"+c.date+"</small><br>"
+      +"<button class='gsiaReEnv' data-i='"+i+"' style='margin-top:8px;background:#0b3d27;color:#f5d76e;border:none;border-radius:10px;padding:9px 16px;font-weight:bold'>📤 Renvoyer</button></div>").join(""));
+    p.querySelectorAll(".gsiaReEnv").forEach(btn=>btn.onclick=()=>{p.remove();gsiaEnvoyerTexte(liste[+btn.dataset.i].txt);});
+  };
+  gsiaFav.parentElement.appendChild(b);
+}
 </script></body></html>
