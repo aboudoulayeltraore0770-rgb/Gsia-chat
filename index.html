@@ -987,4 +987,21 @@ document.querySelectorAll("div,p,span").forEach(el=>{
     el.textContent=el.textContent.replace(/📹.*appel vidéo/,"").trim();
   }
 });
+// ===== GSIA-CHAT V17 TITRE DEGAGE =====
+document.querySelectorAll("div,p,span,h1,h2").forEach(el=>{
+  if(el.children.length===0&&el.textContent.trim().includes("Gsia-Chat")&&el.getBoundingClientRect().top<80){
+    el.style.textAlign="left";
+    el.style.paddingLeft="14px";
+    el.style.maxWidth="58%";
+  }
+  if(el.children.length===0&&el.textContent.includes("Connecté")){
+    el.textContent=el.textContent.split("•")[0].split("📹")[0].trim();
+    el.style.textAlign="left";
+    el.style.paddingLeft="14px";
+    el.style.maxWidth="62%";
+    el.style.whiteSpace="nowrap";
+    el.style.overflow="hidden";
+    el.style.textOverflow="ellipsis";
+  }
+});
 </script></body></html>
