@@ -421,4 +421,53 @@ const gsiaObs=new MutationObserver(muts=>{
 });
 const gsiaCible=document.getElementById("msgs");
 if(gsiaCible)gsiaObs.observe(gsiaCible,{childList:true});
+// ===== GSIA-CHAT V3 REPONDRE + SUPPRIMER =====
+let gsiaRep=null;
+const gsiaBar=document.createElement("div");
+gsiaBar.style.cssText="display:none;position:fixed;bottom:75px;left:10px;right:10px;z-index:9998;background:#fff8e1;border-left:5px solid #d4af37;border-radius:10px;padding:8px 12px;font-size:13px;color:#333;box-shadow:0 4px 14px rgba(0,0,0,.3)";
+document.body.appendChild(gsiaBar);
+function gsiaInput(){
+  const els=[...document.querySelectorAll("textarea,input[type=text]")].filter(e=>e.offsetParent!==null);
+  return els[els.length-1];
+}
+function gsiaDecor(el){
+  if(el.dataset.gsiaV3)return; el.dataset.gsiaV3=1;
+  const txt=el.innerText.trim(); if(!txt)return;
+  const cle="gsiaSuppr_"+btoa(unescape(encodeURIComponent(txt))).slice(0,40);
+  if(localStorage.getItem(cle)){el.innerHTML="🚫 <i>Ce message a été supprimé</i>";el.style.opacity=".6";return;}
+  const zone=document.createElement("span");
+  zone.style.cssText="display:block;text-align:right;font-size:15px;margin-top:2px";
+  const bRep=document.createElement("span"); bRep.textContent=" ↩️ "; bRep.style.cursor="pointer";
+  const bSup=document.createElement("span"); bSup.textContent=" 🗑️ "; bSup.style.cursor="pointer";
+  bRep.onclick=e=>{e.stopPropagation();
+    gsiaRep=txt.split("\n").slice(0,2).join(" : ").slice(0,90);
+    gsiaBar.innerHTML="↩️ Répondre à : <b>"+gsiaRep+"</b> <span style='float:right;cursor:pointer' onclick='this.parentNode.style.display=\"none\"'>✖</span>";
+    gsiaBar.style.display="block";
+    const inp=gsiaInput(); if(inp)inp.focus();
+  };
+  bSup.onclick=e=>{e.stopPropagation();
+    const choix=prompt("Supprimer ce message ?\n\n1 = Supprimer pour moi\n2 = Supprimer pour tout le monde\n\nÉcris 1 ou 2");
+    if(choix==="1"||choix==="2"){
+      localStorage.setItem(cle,"1");
+      el.innerHTML="🚫 <i>Ce message a été supprimé</i>"; el.style.opacity=".6";
+      if(choix==="2")alert("Trace affichée chez toi. Pour l'effacer aussi chez les autres, envoie-moi la capture du code où les messages s'affichent, je te branche la suppression totale.");
+    }
+  };
+  zone.appendChild(bRep); zone.appendChild(bSup); el.appendChild(zone);
+}
+const gsiaMsgs=document.getElementById("msgs");
+if(gsiaMsgs){
+  [...gsiaMsgs.children].forEach(gsiaDecor);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)gsiaDecor(n);})))
+  .observe(gsiaMsgs,{childList:true});
+}
+document.addEventListener("click",e=>{
+  if(gsiaRep&&/envoyer|➤|▶/i.test(e.target.textContent||"")){
+    const inp=gsiaInput();
+    if(inp&&inp.value.trim()&&!inp.value.startsWith("↩️")){
+      inp.value="↩️ "+gsiaRep+"\n"+inp.value;
+    }
+    gsiaRep=null; gsiaBar.style.display="none";
+  }
+},true);
 </script></body></html>
