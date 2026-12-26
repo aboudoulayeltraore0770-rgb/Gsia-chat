@@ -7,18 +7,26 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#062e1c;color:#fff;height:100dvh;display:flex;flex-direction:column}
-header{background:linear-gradient(90deg,#063d24,#0a6b3c);padding:10px;text-align:center;border-bottom:3px solid gold}
+header{background:linear-gradient(90deg,#063d24,#0a6b3c);padding:10px;text-align:center;border-bottom:3px solid gold;position:relative}
 header b{color:gold;font-size:23px}header small{display:block}
+#btnAppelHaut{position:absolute;right:10px;top:12px;background:gold;border:0;border-radius:50%;width:48px;height:48px;font-size:23px}
 #salons{display:flex;gap:6px;padding:8px;overflow-x:auto;background:#042416}
 #salons button{white-space:nowrap;border:1px solid gold;background:#063d24;color:#fff;padding:8px 12px;border-radius:20px}
 #salons button.on{background:gold;color:#063d24;font-weight:bold}
 #salons button.groupe{border-color:#25d366}
 #btnGroupe{background:#25d366!important;color:#000!important;font-weight:bold}
+#btnBuzz{background:linear-gradient(90deg,#ff0050,#ff7a00)!important;color:#fff!important;font-weight:bold;border:0!important}
 #msgs{flex:1;overflow-y:auto;padding:12px;background:#0b3d27}
-.m{background:#fff;color:#111;padding:9px 12px;border-radius:14px;margin:7px 0;max-width:84%;width:fit-content;word-break:break-word}
+.m{background:#fff;color:#111;padding:9px 12px;border-radius:14px;margin:7px 0;max-width:84%;width:fit-content;word-break:break-word;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .m.me{background:#ffe98a;margin-left:auto}.m b{color:#0a6b3c;font-size:13px;cursor:pointer}
 .m small{display:block;color:#666;font-size:11px;text-align:right}
 .m img,.m video{max-width:100%;border-radius:10px;margin-top:5px}.m audio{width:220px}
+#buzz{display:none;flex:1;overflow-y:auto;scroll-snap-type:y mandatory;background:#000}
+.buzzVideo{height:100%;scroll-snap-align:start;position:relative}
+.buzzVideo video{width:100%;height:100%;object-fit:cover}
+.buzzInfo{position:absolute;left:12px;bottom:75px;text-shadow:0 2px 8px #000}
+.buzzInfo b{color:gold;font-size:19px}
+#btnCreerBuzz{display:none;background:linear-gradient(90deg,#ff0050,#ff7a00);color:#fff;border:0;padding:14px;font-weight:bold;font-size:17px}
 #emojis{display:none;flex-wrap:wrap;gap:2px;padding:8px;background:#fff;font-size:26px;max-height:150px;overflow-y:auto}
 #emojis span{cursor:pointer;padding:3px}
 #barre{display:flex;gap:5px;padding:8px;background:#042416;align-items:center}
@@ -31,54 +39,65 @@ header b{color:gold;font-size:23px}header small{display:block}
 #tempsVocal{font-weight:bold;min-width:42px}
 #ondes{display:flex;align-items:center;gap:2px;flex:1;height:38px;overflow:hidden}
 #ondes i{display:block;width:3px;background:#0a6b3c;border-radius:3px;height:5px;flex:none}
+#menuPiece{display:none;background:#fff;color:#111;padding:14px 10px 20px;border-radius:22px 22px 0 0}
+#menuPiece .trait{width:45px;height:5px;background:#bbb;border-radius:5px;margin:0 auto 16px}
+.pieces{display:flex;justify-content:space-around;text-align:center;font-size:14px}
+.pieces div{cursor:pointer}.pieces span{display:block;font-size:34px;background:#eef7f1;border:1px solid #ddd;border-radius:22px;padding:12px 20px;margin-bottom:6px}
 #login{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;overflow:hidden;
-background:
-radial-gradient(circle at 15% 15%,rgba(255,215,0,.35),transparent 28%),
-radial-gradient(circle at 85% 80%,rgba(37,211,102,.35),transparent 30%),
-radial-gradient(circle at 80% 10%,rgba(255,255,255,.18),transparent 22%),
-linear-gradient(160deg,#021f12,#063d24 45%,#0a6b3c)}
+background:radial-gradient(circle at 15% 15%,rgba(255,215,0,.35),transparent 28%),radial-gradient(circle at 85% 80%,rgba(37,211,102,.35),transparent 30%),linear-gradient(160deg,#021f12,#063d24 45%,#0a6b3c)}
 #login:before{content:"💬  🎤  📹  😍  👥  ⭐  💬  🎓  💼  🤖";position:absolute;top:35px;left:0;right:0;font-size:28px;letter-spacing:12px;opacity:.35}
 #login:after{content:"💬  ❤️  🔥  📸  🎤  👥  💬";position:absolute;bottom:35px;left:0;right:0;font-size:28px;letter-spacing:12px;opacity:.35}
 .logoChat{font-size:78px;background:linear-gradient(145deg,#fff,#ffe98a);width:135px;height:135px;line-height:135px;border-radius:38px;border:4px solid gold;box-shadow:0 15px 40px rgba(0,0,0,.45)}
 #login h1{color:gold;font-size:52px;margin:18px 0 5px;text-shadow:0 4px 12px #000}
 #login .sous{font-size:17px;line-height:1.5;margin:5px 0}
-#login .slogan{color:#ffe98a;font-size:19px;font-weight:bold;line-height:1.45;margin:18px 0 25px;text-shadow:0 2px 8px #000}
+#login .slogan{color:#ffe98a;font-size:19px;font-weight:bold;line-height:1.45;margin:18px 0 25px}
 #pseudo{width:100%;max-width:350px;padding:16px;border-radius:28px;border:3px solid gold;font-size:17px;text-align:center;position:relative;z-index:2}
-#entrer{margin-top:14px;background:linear-gradient(90deg,gold,#ffb700);border:0;padding:16px 38px;border-radius:28px;font-weight:bold;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.4);position:relative;z-index:2}
-#appel{display:none;position:fixed;inset:0;background:#000;z-index:20;flex-direction:column}
-#distant{flex:1;width:100%;object-fit:cover;background:#111}
+#entrer{margin-top:14px;background:linear-gradient(90deg,gold,#ffb700);border:0;padding:16px 38px;border-radius:28px;font-weight:bold;font-size:17px;position:relative;z-index:2}
+#appel,#cameraBuzz{display:none;position:fixed;inset:0;background:#000;z-index:20;flex-direction:column}
+#distant,#videoBuzz{flex:1;width:100%;object-fit:cover;background:#111}
 #local{position:absolute;top:15px;right:15px;width:110px;height:150px;object-fit:cover;border:2px solid gold;border-radius:12px}
-#appelInfo{text-align:center;padding:12px;color:gold;font-weight:bold}
-#appelBtns{display:flex;justify-content:center;gap:15px;padding:18px}
-#appelBtns button{border:0;border-radius:50%;width:65px;height:65px;font-size:28px}
+#appelInfo,#buzzInfo{text-align:center;padding:12px;color:gold;font-weight:bold}
+#appelBtns,#buzzBtns{display:flex;justify-content:center;gap:15px;padding:18px}
+#appelBtns button,#buzzBtns button{border:0;border-radius:50%;width:65px;height:65px;font-size:28px}
 #repondre{background:#25d366}#raccrocher{background:red}
 #btnAppel{display:none;background:gold;border:0;padding:12px;font-weight:bold;font-size:16px}
 </style></head><body>
 
 <div id="login">
-<div class="logoChat">💬</div>
-<h1>Gsia-Chat</h1>
+<div class="logoChat">💬</div><h1>Gsia-Chat</h1>
 <p class="sous">GSIASTUDIO<br>Enseignants · Entrepreneurs · Particuliers<br>Influenceurs & Influenceuses</p>
 <p class="slogan">Avec Génie Savant d'IA,<br>on s'en sort toujours gagnant</p>
 <input id="pseudo" placeholder="Écris ton nom / pseudo">
 <button id="entrer" onclick="entrer()">ENTRER DANS LE CHAT ➜</button>
 </div>
 
-<header><b>💬 Gsia-Chat</b><small id="qui">GSIASTUDIO</small></header>
+<header><b>💬 Gsia-Chat</b><small id="qui">GSIASTUDIO</small>
+<button id="btnAppelHaut" onclick="appelerQui()">📹</button></header>
 <div id="salons"></div>
 <button id="btnAppel" onclick="appeler()">📹 APPEL VIDÉO</button>
+<button id="btnCreerBuzz" onclick="creerBuzz()">➕ CRÉER MA VIDÉO BUZZ 🔥</button>
 <div id="msgs"></div>
+<div id="buzz"></div>
 <div id="emojis"></div>
+<div id="menuPiece">
+<div class="trait"></div>
+<div class="pieces">
+<div onclick="choisir('galerie')"><span>🖼️</span>Galerie</div>
+<div onclick="choisir('camera')"><span>📷</span>Caméra</div>
+<div onclick="choisir('document')"><span>📄</span>Document</div>
+<div onclick="choisir('buzz')"><span>🔥</span>Vidéo Buzz</div>
+</div></div>
 <div id="enreg">
-<div id="pointRouge"></div><div id="tempsVocal">0:00</div>
-<div id="ondes"></div>
+<div id="pointRouge"></div><div id="tempsVocal">0:00</div><div id="ondes"></div>
 <button class="rond" style="background:#eee" onclick="annulerVocal()">🗑️</button>
 <button class="rond" style="background:#25d366" onclick="envoyerVocal()">➤</button>
 </div>
 <div id="barre">
 <button class="rond" onclick="toggleEmojis()">😀</button>
-<button class="rond" onclick="document.getElementById('fichier').click()">📎</button>
-<input type="file" id="fichier" accept="image/*,video/*" hidden onchange="envoyerFichier(this)">
+<button class="rond" onclick="togglePiece()">📎</button>
+<input type="file" id="fGalerie" accept="image/*,video/*" hidden onchange="envoyerFichier(this)">
+<input type="file" id="fCamera" accept="image/*,video/*" capture="environment" hidden onchange="envoyerFichier(this)">
+<input type="file" id="fDocument" hidden onchange="envoyerDocument(this)">
 <input id="texte" placeholder="Écris ton message..." onkeydown="if(event.key=='Enter')envoyer()">
 <button class="rond" id="micro" onclick="vocal()">🎤</button>
 <button class="rond" id="envoyer" onclick="envoyer()">➤</button>
@@ -91,23 +110,31 @@ linear-gradient(160deg,#021f12,#063d24 45%,#0a6b3c)}
 <div id="appelBtns">
 <button id="repondre" onclick="repondre()">📞</button>
 <button id="raccrocher" onclick="raccrocher()">📵</button>
-</div>
-</div>
+</div></div>
+
+<div id="cameraBuzz">
+<div id="buzzInfo">🔥 Filme ta vidéo Buzz, 15 secondes maximum</div>
+<video id="videoBuzz" autoplay muted playsinline></video>
+<div id="buzzBtns">
+<button style="background:red" id="btnFilmer" onclick="filmerBuzz()">⏺️</button>
+<button style="background:#555" onclick="fermerBuzz()">✖️</button>
+</div></div>
 
 <script>
 firebase.initializeApp({
 apiKey:"AIzaSyBe5qfqsVFVEaswylPg0xTpLM5xNgoIAg4",
-authDomain:"gsia-chat.firebaseapp.com",
-projectId:"gsia-chat",
+authDomain:"gsia-chat.firebaseapp.com",projectId:"gsia-chat",
 storageBucket:"gsia-chat.firebasestorage.app",
 messagingSenderId:"713926191858",
-appId:"1:713926191858:web:565b0260f32d6e8d2ebe6b"
-});
-const db=firebase.firestore();
+appId:"1:713926191858:web:565b0260f32d6e8d2ebe6b"});
+const db=firebase.firestore(), ADMIN="BAH ARIZIKI Aboudoulaye";
 let moi=localStorage.getItem("gsia_pseudo")||"", salon="general", TOUS=[], autrePrive="", GROUPES=[];
 const SALONS=[["general","🌍 Général"],["enseignants","🎓 Enseignants APC"],["entrepreneurs","💼 Entrepreneurs"],["influenceurs","⭐ Influenceurs & Influenceuses"],["particuliers","👥 Particuliers"],["ia-business","🤖 IA & Business"],["couple","❤️ Le Couple Apaisé"]];
 function dessinerSalons(){
  const box=document.getElementById("salons");box.innerHTML="";
+ let bb=document.createElement("button");bb.id="btnBuzz";bb.textContent="🔥 Buzz";
+ if(salon=="buzz")bb.className="on";
+ bb.onclick=()=>{salon="buzz";autrePrive="";afficher()};box.appendChild(bb);
  SALONS.forEach(s=>{
   let b=document.createElement("button");b.textContent=s[1];
   if(salon==s[0])b.className="on";
@@ -122,27 +149,33 @@ function dessinerSalons(){
  bg.onclick=creerGroupe;box.appendChild(bg);
 }
 function creerGroupe(){
- const nom=prompt("Nom du groupe ?\nExemple : Famille, CM1 Les Champions, Business Lomé");
- if(!nom||!nom.trim())return;
+ const nom=prompt("Nom du groupe ?");if(!nom||!nom.trim())return;
  db.collection("groupes").add({nom:nom.trim(),createur:moi,
-  date:firebase.firestore.FieldValue.serverTimestamp()})
- .then(ref=>{
-  salon="groupe:"+ref.id;autrePrive="";
+ date:firebase.firestore.FieldValue.serverTimestamp()})
+ .then(ref=>{salon="groupe:"+ref.id;autrePrive="";
   poster({texte:"👥 "+moi+" a créé le groupe "+nom.trim(),type:"texte"});
-  afficher();alert("✅ Groupe créé : "+nom.trim());
- }).catch(e=>alert("Erreur : "+e.message));
+  afficher();alert("✅ Groupe créé : "+nom.trim())});
 }
-db.collection("groupes").orderBy("date","asc").onSnapshot(snap=>{
- GROUPES=[];snap.forEach(d=>GROUPES.push({id:d.id,...d.data()}));
- dessinerSalons();
-},e=>console.log(e.message));
+db.collection("groupes").orderBy("date","asc").onSnapshot(s=>{
+ GROUPES=[];s.forEach(d=>GROUPES.push({id:d.id,...d.data()}));dessinerSalons()});
 const EM="😀😂🤣😍🥰😘😎🤩🥳😇🙏👏👍👎❤️💛💚🔥⭐🎉🎓💼📚🤖💡💰📱✅❌⚠️👋🤝💪😢😭😡🤔😴🌍🇹🇬";
 const ez=document.getElementById("emojis");
 [...EM].forEach(e=>{let s=document.createElement("span");s.textContent=e;
- s.onclick=()=>{document.getElementById("texte").value+=e;document.getElementById("texte").focus()};ez.appendChild(s)});
+ s.onclick=()=>{document.getElementById("texte").value+=e};ez.appendChild(s)});
 function toggleEmojis(){ez.style.display=ez.style.display=="flex"?"none":"flex"}
-db.collection("messages").orderBy("date","asc").limitToLast(300).onSnapshot(snap=>{
- TOUS=[];snap.forEach(d=>TOUS.push(d.data()));afficher();
+function togglePiece(){
+ const m=document.getElementById("menuPiece");
+ m.style.display=m.style.display=="block"?"none":"block";
+}
+function choisir(q){
+ document.getElementById("menuPiece").style.display="none";
+ if(q=="galerie")document.getElementById("fGalerie").click();
+ if(q=="camera")document.getElementById("fCamera").click();
+ if(q=="document")document.getElementById("fDocument").click();
+ if(q=="buzz"){salon="buzz";afficher();creerBuzz()}
+}
+db.collection("messages").orderBy("date","asc").limitToLast(300).onSnapshot(s=>{
+ TOUS=[];s.forEach(d=>TOUS.push({id:d.id,...d.data()}));afficher();
 },e=>alert("Erreur : "+e.message));
 if(moi)document.getElementById("pseudo").value=moi;
 function entrer(){
@@ -150,18 +183,47 @@ function entrer(){
  if(!moi)return alert("Écris ton nom d'abord");
  localStorage.setItem("gsia_pseudo",moi);
  document.getElementById("login").style.display="none";
- document.getElementById("qui").textContent="Connecté : "+moi+" · clique un nom pour le privé 🔒";
+ document.getElementById("qui").textContent="Connecté : "+moi+" · 📹 en haut = appel vidéo";
  afficher();ecouterAppels();
 }
-function prive(autre){
- if(autre==moi)return;
- autrePrive=autre;salon="prive:"+[moi,autre].sort().join("|");
- afficher();alert("🔒 Privé avec "+autre+"\nBouton 📹 APPEL VIDÉO en haut");
+function prive(a){
+ if(a==moi)return;autrePrive=a;salon="prive:"+[moi,a].sort().join("|");
+ afficher();alert("🔒 Privé avec "+a);
+}
+function supprimerMessage(m){
+ if(m.nom!=moi&&moi!=ADMIN)return alert("Tu peux supprimer seulement tes messages.");
+ if(!confirm("🗑️ Supprimer pour tout le monde ?"))return;
+ db.collection("messages").doc(m.id).delete();
+}
+function appuiLong(div,m){
+ let t=null;const d=()=>t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(60);supprimerMessage(m)},650);
+ const f=()=>clearTimeout(t);
+ div.addEventListener("touchstart",d,{passive:true});
+ div.addEventListener("touchend",f);div.addEventListener("touchmove",f);
+ div.addEventListener("mousedown",d);div.addEventListener("mouseup",f);
+ div.addEventListener("contextmenu",e=>{e.preventDefault();supprimerMessage(m)});
 }
 function afficher(){
  dessinerSalons();
+ const estBuzz=salon=="buzz";
+ document.getElementById("msgs").style.display=estBuzz?"none":"block";
+ document.getElementById("buzz").style.display=estBuzz?"block":"none";
+ document.getElementById("btnCreerBuzz").style.display=estBuzz?"block":"none";
+ document.getElementById("barre").style.display=estBuzz?"none":"flex";
  document.getElementById("btnAppel").style.display=autrePrive?"block":"none";
  if(autrePrive)document.getElementById("btnAppel").textContent="📹 APPEL VIDÉO AVEC "+autrePrive;
+ if(estBuzz){
+  const z=document.getElementById("buzz");z.innerHTML="";
+  const videos=TOUS.filter(m=>m.salon=="buzz"&&m.type=="video").reverse();
+  if(!videos.length)z.innerHTML="<p style='text-align:center;padding:60px 20px'>🔥 Aucune vidéo Buzz pour le moment.<br><br>Sois le premier, clique ➕ CRÉER MA VIDÉO BUZZ</p>";
+  videos.forEach(m=>{
+   const d=document.createElement("div");d.className="buzzVideo";
+   d.innerHTML='<video controls loop playsinline src="'+m.media+'"></video><div class="buzzInfo"><b></b><br><span></span></div>';
+   d.querySelector("b").textContent="@"+m.nom;
+   d.querySelector("span").textContent=m.texte||"🔥 Gsia-Chat Buzz";
+   appuiLong(d,m);z.appendChild(d);
+  });return;
+ }
  const z=document.getElementById("msgs");z.innerHTML="";
  TOUS.filter(m=>m.salon==salon).forEach(m=>{
   const div=document.createElement("div");
@@ -171,10 +233,11 @@ function afficher(){
   if(m.type=="image")corps='<img src="'+m.media+'">';
   else if(m.type=="video")corps='<video controls src="'+m.media+'"></video>';
   else if(m.type=="audio")corps='<audio controls src="'+m.media+'"></audio>';
+  else if(m.type=="document")corps='<br><a href="'+m.media+'" download="'+m.texte+'">📄 Télécharger</a>';
   div.innerHTML="<b></b><br><span></span>"+corps+"<small>"+h+"</small>";
   const bn=div.querySelector("b");bn.textContent=m.nom;bn.onclick=()=>prive(m.nom);
   div.querySelector("span").textContent=m.texte||"";
-  z.appendChild(div);
+  appuiLong(div,m);z.appendChild(div);
  });
  z.scrollTop=z.scrollHeight;
 }
@@ -191,50 +254,43 @@ function envoyerFichier(inp){
  const f=inp.files[0];if(!f)return;inp.value="";
  if(f.type.startsWith("image/")){
   const img=new Image();img.src=URL.createObjectURL(f);
-  img.onload=()=>{
-   const c=document.createElement("canvas"),r=Math.min(1,800/img.width);
+  img.onload=()=>{const c=document.createElement("canvas"),r=Math.min(1,800/img.width);
    c.width=img.width*r;c.height=img.height*r;
    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-   poster({texte:"",type:"image",media:c.toDataURL("image/jpeg",.7)});
-  };
+   poster({texte:"",type:"image",media:c.toDataURL("image/jpeg",.7)})};
  }else{
-  if(f.size>700000)return alert("Vidéo trop lourde, moins de 700 Ko.");
+  if(f.size>700000)return alert("Vidéo trop lourde, moins de 700 Ko. Filme-la dans 🔥 Buzz, elle sera compressée.");
   const r=new FileReader();r.onload=()=>poster({texte:"",type:"video",media:r.result});r.readAsDataURL(f);
  }
+}
+function envoyerDocument(inp){
+ const f=inp.files[0];if(!f)return;inp.value="";
+ if(f.size>700000)return alert("Document trop lourd, moins de 700 Ko.");
+ const r=new FileReader();r.onload=()=>poster({texte:"📄 "+f.name,type:"document",media:r.result});r.readAsDataURL(f);
 }
 let rec=null,chunks=[],fluxVocal=null,timerVocal=null,secondes=0,annule=false,animOndes=null;
 async function vocal(){
  try{
   fluxVocal=await navigator.mediaDevices.getUserMedia({audio:true});
   rec=new MediaRecorder(fluxVocal);chunks=[];annule=false;secondes=0;
-  rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=finVocal;rec.start();
+  rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=finVocal;rec.start();
   document.getElementById("barre").style.display="none";
   document.getElementById("enreg").style.display="flex";
   document.getElementById("tempsVocal").textContent="0:00";
   document.getElementById("ondes").innerHTML="";
-  timerVocal=setInterval(()=>{
-   secondes++;
-   document.getElementById("tempsVocal").textContent=
-    Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0");
-  },1000);
+  timerVocal=setInterval(()=>{secondes++;
+   document.getElementById("tempsVocal").textContent=Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0")},1000);
   const ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const src=ctx.createMediaStreamSource(fluxVocal);
-  const ana=ctx.createAnalyser();ana.fftSize=256;src.connect(ana);
-  const data=new Uint8Array(ana.frequencyBinCount);let compteur=0;
-  function dessiner(){
-   animOndes=requestAnimationFrame(dessiner);
-   if(++compteur%6)return;
-   ana.getByteFrequencyData(data);
+  const src=ctx.createMediaStreamSource(fluxVocal),ana=ctx.createAnalyser();
+  ana.fftSize=256;src.connect(ana);
+  const data=new Uint8Array(ana.frequencyBinCount);let cpt=0;
+  (function dessiner(){animOndes=requestAnimationFrame(dessiner);
+   if(++cpt%6)return;ana.getByteFrequencyData(data);
    let moy=0;for(let i=0;i<data.length;i++)moy+=data[i];moy/=data.length;
-   const barre=document.createElement("i");
-   barre.style.height=Math.max(5,Math.min(38,moy*.9))+"px";
-   const ondes=document.getElementById("ondes");
-   ondes.appendChild(barre);
-   while(ondes.children.length>45)ondes.removeChild(ondes.firstChild);
-  }
-  dessiner();
- }catch(e){alert("Micro refusé : choisis Autoriser quand tu rentres dans l'application")}
+   const b=document.createElement("i");b.style.height=Math.max(5,Math.min(38,moy*.9))+"px";
+   const o=document.getElementById("ondes");o.appendChild(b);
+   while(o.children.length>45)o.removeChild(o.firstChild)})();
+ }catch(e){alert("Micro refusé : choisis Autoriser")}
 }
 function arreterVocal(){
  clearInterval(timerVocal);cancelAnimationFrame(animOndes);
@@ -249,75 +305,36 @@ function finVocal(){
  if(annule)return;
  const blob=new Blob(chunks,{type:rec.mimeType});
  if(blob.size>700000)return alert("Vocal trop long.");
- const duree=Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0");
- const r=new FileReader();
- r.onload=()=>poster({texte:"🎤 Vocal "+duree,type:"audio",media:r.result});
- r.readAsDataURL(blob);
+ const d=Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0");
+ const r=new FileReader();r.onload=()=>poster({texte:"🎤 Vocal "+d,type:"audio",media:r.result});r.readAsDataURL(blob);
 }
-let pc=null,fluxLocal=null,appelId=null,appelEntrant=null;
-const serveurs={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
-async function preparerPC(){
- pc=new RTCPeerConnection(serveurs);
- fluxLocal=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
- document.getElementById("local").srcObject=fluxLocal;
- fluxLocal.getTracks().forEach(t=>pc.addTrack(t,fluxLocal));
- pc.ontrack=e=>document.getElementById("distant").srcObject=e.streams[0];
-}
-function montrerAppel(txt,avecRepondre){
- document.getElementById("appel").style.display="flex";
- document.getElementById("appelInfo").textContent=txt;
- document.getElementById("repondre").style.display=avecRepondre?"block":"none";
-}
-async function appeler(){
+/* BUZZ */
+let fluxBuzz=null,recBuzz=null,chunksBuzz=[],timerBuzz=null;
+async function creerBuzz(){
  try{
-  montrerAppel("📹 Appel vers "+autrePrive+"...",false);
-  await preparerPC();
-  const ref=db.collection("appels").doc();appelId=ref.id;
-  pc.onicecandidate=e=>{if(e.candidate)ref.collection("candidatsAppelant").add(e.candidate.toJSON())};
-  const offre=await pc.createOffer();await pc.setLocalDescription(offre);
-  await ref.set({de:moi,a:autrePrive,statut:"sonne",offre:{type:offre.type,sdp:offre.sdp},
-   date:firebase.firestore.FieldValue.serverTimestamp()});
-  ref.onSnapshot(async s=>{
-   const d=s.data();if(!d)return;
-   if(d.reponse&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(d.reponse));
-   if(d.statut=="termine")raccrocher(false);
-  });
-  ref.collection("candidatsRepondeur").onSnapshot(s=>s.docChanges().forEach(c=>{
-   if(c.type=="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
-  }));
- }catch(e){alert("Caméra/micro refusés ou erreur : "+e.message);raccrocher(false)}
+  fluxBuzz=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:480,height:854},audio:true});
+  document.getElementById("videoBuzz").srcObject=fluxBuzz;
+  document.getElementById("cameraBuzz").style.display="flex";
+  document.getElementById("btnFilmer").textContent="⏺️";
+  document.getElementById("buzzInfo").textContent="🔥 Filme ta vidéo Buzz, 15 secondes maximum";
+ }catch(e){alert("Caméra refusée : choisis Autoriser")}
 }
-function ecouterAppels(){
- db.collection("appels").where("a","==",moi).where("statut","==","sonne")
- .onSnapshot(s=>s.docChanges().forEach(c=>{
-  if(c.type=="added"){
-   appelEntrant={id:c.doc.id,...c.doc.data()};
-   montrerAppel("📹 Appel vidéo entrant de "+appelEntrant.de,true);
-  }
- }));
+function fermerBuzz(){
+ clearTimeout(timerBuzz);
+ if(recBuzz&&recBuzz.state=="recording")recBuzz.stop();
+ if(fluxBuzz)fluxBuzz.getTracks().forEach(t=>t.stop());
+ document.getElementById("cameraBuzz").style.display="none";
 }
-async function repondre(){
- try{
-  document.getElementById("repondre").style.display="none";
-  document.getElementById("appelInfo").textContent="📹 En appel avec "+appelEntrant.de;
-  await preparerPC();appelId=appelEntrant.id;
-  const ref=db.collection("appels").doc(appelId);
-  pc.onicecandidate=e=>{if(e.candidate)ref.collection("candidatsRepondeur").add(e.candidate.toJSON())};
-  await pc.setRemoteDescription(new RTCSessionDescription(appelEntrant.offre));
-  const rep=await pc.createAnswer();await pc.setLocalDescription(rep);
-  await ref.update({reponse:{type:rep.type,sdp:rep.sdp},statut:"enCours"});
-  ref.collection("candidatsAppelant").onSnapshot(s=>s.docChanges().forEach(c=>{
-   if(c.type=="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
-  }));
-  ref.onSnapshot(s=>{if(s.data()&&s.data().statut=="termine")raccrocher(false)});
- }catch(e){alert("Erreur appel : "+e.message);raccrocher(false)}
-}
-function raccrocher(prevenir=true){
- if(prevenir&&appelId)db.collection("appels").doc(appelId).update({statut:"termine"}).catch(()=>{});
- if(pc)pc.close();pc=null;
- if(fluxLocal)fluxLocal.getTracks().forEach(t=>t.stop());fluxLocal=null;
- document.getElementById("appel").style.display="none";
- appelId=null;appelEntrant=null;
-}
-dessinerSalons();
-</script></body></html>
+function filmerBuzz(){
+ if(recBuzz&&recBuzz.state=="recording"){clearTimeout(timerBuzz);recBuzz.stop();return}
+ chunksBuzz=[];
+ recBuzz=new MediaRecorder(fluxBuzz,{videoBitsPerSecond:250000,audioBitsPerSecond:32000});
+ recBuzz.ondataavailable=e=>chunksBuzz.push(e.data);
+ recBuzz.onstop=()=>{
+  const blob=new Blob(chunksBuzz,{type:recBuzz.mimeType});
+  fermerBuzz();
+  if(blob.size>850000)return alert("Vidéo trop lourde, filme plus court.");
+  const titre=prompt("Titre de ta vidéo Buzz ?","🔥 Mon Buzz sur Gsia-Chat")||"🔥 Gsia-Chat Buzz";
+  const r=new FileReader();
+  r.onload=()=>{salon="buzz";poster({texte:titre,type:"video",media:r.result});afficher()};
+  r.rea
