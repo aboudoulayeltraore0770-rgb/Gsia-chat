@@ -746,6 +746,54 @@ function gsiaOnglet(nom){
     });
   }
 }
+// ===== GSIA-CHAT V9 EPINGLE IA =====
+function gsiaCarteIA(type){
+  let txt="";
+  if(type==="invitation"){
+    const ev=prompt("💌 Carte d'invitation IA\n\nC'est quel événement ?\nEx : Mariage, Baptême, Anniversaire, Réunion");
+    if(!ev)return;
+    const nom=prompt("Au nom de qui ?");
+    const date=prompt("Quelle date et heure ?");
+    const lieu=prompt("Quel lieu ?");
+    txt="💌✨ CARTE D'INVITATION ✨💌\n━━━━━━━━━━━━━━\n🎉 "+ev+"\n👤 "+(nom||"")+"\n📅 "+(date||"")+"\n📍 "+(lieu||"")+"\n━━━━━━━━━━━━━━\nVous êtes cordialement invité(e) !\nVotre présence nous honorera 🙏\n✨ Créée avec GSIASTUDIO IA ✨";
+  }
+  if(type==="voeux"){
+    const prenom=prompt("🎊 Carte de vœux IA\n\nPour qui ? (prénom)");
+    if(!prenom)return;
+    const occ=prompt("Quelle occasion ?\nEx : Bonne année 2027, Anniversaire, Réussite, Mariage");
+    txt="🎊✨ CARTE DE VŒUX ✨🎊\n━━━━━━━━━━━━━━\n💐 Pour "+prenom+" 💐\n\n"+(occ||"Meilleurs vœux")+" !\nQue Dieu te bénisse, te donne la santé,\nla réussite et la prospérité 🙏\n━━━━━━━━━━━━━━\n✨ Créée avec GSIASTUDIO IA ✨";
+  }
+  if(type==="sante"){
+    const q=prompt("🏥 Santé IA\n\nÉcris ta question santé :\nEx : fatigue, maux de tête, bien manger");
+    if(!q)return;
+    txt="🏥 SANTÉ GSIA\n━━━━━━━━━━━━━━\n❓ "+q+"\n\n💡 Conseils généraux :\n💧 Bois assez d'eau chaque jour\n🥗 Mange équilibré, fruits et légumes\n😴 Dors 7 à 8 heures\n🚶 Bouge au moins 30 minutes par jour\n🧼 Lave-toi souvent les mains\n\n⚠️ Si ça persiste, va au centre de santé le plus proche.\n✨ GSIASTUDIO IA ✨";
+  }
+  if(txt)gsiaEnvoyerTexte(txt);
+}
+function gsiaMenuEpingle(){
+  const items=[
+    ["🎵","Musique","Partager une musique",()=>{const t=prompt("🎵 Musique\n\nTitre et artiste ?");if(t)gsiaEnvoyerTexte("🎵 MUSIQUE : "+t);}],
+    ["💌","Carte d'invitation","Création IA ✨",()=>gsiaCarteIA("invitation")],
+    ["🎊","Carte de vœux","Création IA ✨",()=>gsiaCarteIA("voeux")],
+    ["🏥","Santé","Conseils IA ✨",()=>gsiaCarteIA("sante")],
+    ["🎬","Vidéo","Partager une vidéo",()=>{const t=prompt("🎬 Vidéo\n\nColle le lien ou écris le titre :");if(t)gsiaEnvoyerTexte("🎬 VIDÉO : "+t);}],
+    ["📅","Événement","Annoncer un événement",()=>{const t=prompt("📅 Événement\n\nQuoi, quand, où ?");if(t)gsiaEnvoyerTexte("📅 ÉVÉNEMENT : "+t);}],
+    ["📄","Document / Image","Fichier du téléphone",()=>{
+      const f=document.querySelector("input[type=file]");
+      if(f)f.click(); else alert("Utilise le trombone d'origine pour les fichiers.");
+    }]
+  ];
+  const p=gsiaPanneau("📎 Ajouter",
+    items.map(([ic,nom,sous],i)=>"<div class='gsiaEp' data-i='"+i+"' style='display:flex;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid #eee;cursor:pointer'><span style='font-size:30px'>"+ic+"</span><span><b style='font-size:17px'>"+nom+"</b><br><small style='color:#888'>"+sous+"</small></span></div>").join(""));
+  p.querySelectorAll(".gsiaEp").forEach(d=>d.onclick=()=>{p.remove();items[+d.dataset.i][3]();});
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(b&&b.textContent.trim()==="📎"){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    gsiaMenuEpingle();
+  }
+},true);
 // ===== GSIA-CHAT V10 EPINGLE COMPLETE + DISCUSSION LARGE =====
 // 1. Élargir la zone de discussion
 const gsiaStyle10=document.createElement("style");
