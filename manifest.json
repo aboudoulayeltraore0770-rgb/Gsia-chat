@@ -1,0 +1,19 @@
+{
+  "name": "Gsia-Chat",
+  "short_name": "Gsia-Chat",
+  "description": "Gsia-Chat by GSIASTUDIO - Enseignants, Entrepreneurs, Particuliers, Influenceurs et Influenceuses",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#063d24",
+  "theme_color": "#063d24",
+  "icons": [
+    {
+      "src": "fond.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
