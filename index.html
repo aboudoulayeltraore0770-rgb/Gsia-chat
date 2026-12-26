@@ -163,4 +163,161 @@ function afficher(){
  document.getElementById("btnAppel").style.display=autrePrive?"block":"none";
  if(autrePrive)document.getElementById("btnAppel").textContent="📹 APPEL VIDÉO AVEC "+autrePrive;
  const z=document.getElementById("msgs");z.innerHTML="";
- TOUS.filter(m=>m.salon==sal
+ TOUS.filter(m=>m.salon==salon).forEach(m=>{
+  const div=document.createElement("div");
+  div.className="m"+(m.nom==moi?" me":"");
+  const h=m.date?m.date.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
+  let corps="";
+  if(m.type=="image")corps='<img src="'+m.media+'">';
+  else if(m.type=="video")corps='<video controls src="'+m.media+'"></video>';
+  else if(m.type=="audio")corps='<audio controls src="'+m.media+'"></audio>';
+  div.innerHTML="<b></b><br><span></span>"+corps+"<small>"+h+"</small>";
+  const bn=div.querySelector("b");bn.textContent=m.nom;bn.onclick=()=>prive(m.nom);
+  div.querySelector("span").textContent=m.texte||"";
+  z.appendChild(div);
+ });
+ z.scrollTop=z.scrollHeight;
+}
+function poster(data){
+ data.nom=moi;data.salon=salon;
+ data.date=firebase.firestore.FieldValue.serverTimestamp();
+ db.collection("messages").add(data).catch(e=>alert("Trop lourd ou erreur : "+e.message));
+}
+function envoyer(){
+ const t=document.getElementById("texte"),v=t.value.trim();
+ if(!v)return;t.value="";ez.style.display="none";poster({texte:v,type:"texte"});
+}
+function envoyerFichier(inp){
+ const f=inp.files[0];if(!f)return;inp.value="";
+ if(f.type.startsWith("image/")){
+  const img=new Image();img.src=URL.createObjectURL(f);
+  img.onload=()=>{
+   const c=document.createElement("canvas"),r=Math.min(1,800/img.width);
+   c.width=img.width*r;c.height=img.height*r;
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   poster({texte:"",type:"image",media:c.toDataURL("image/jpeg",.7)});
+  };
+ }else{
+  if(f.size>700000)return alert("Vidéo trop lourde, moins de 700 Ko.");
+  const r=new FileReader();r.onload=()=>poster({texte:"",type:"video",media:r.result});r.readAsDataURL(f);
+ }
+}
+let rec=null,chunks=[],fluxVocal=null,timerVocal=null,secondes=0,annule=false,animOndes=null;
+async function vocal(){
+ try{
+  fluxVocal=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(fluxVocal);chunks=[];annule=false;secondes=0;
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=finVocal;rec.start();
+  document.getElementById("barre").style.display="none";
+  document.getElementById("enreg").style.display="flex";
+  document.getElementById("tempsVocal").textContent="0:00";
+  document.getElementById("ondes").innerHTML="";
+  timerVocal=setInterval(()=>{
+   secondes++;
+   document.getElementById("tempsVocal").textContent=
+    Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0");
+  },1000);
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(fluxVocal);
+  const ana=ctx.createAnalyser();ana.fftSize=256;src.connect(ana);
+  const data=new Uint8Array(ana.frequencyBinCount);let compteur=0;
+  function dessiner(){
+   animOndes=requestAnimationFrame(dessiner);
+   if(++compteur%6)return;
+   ana.getByteFrequencyData(data);
+   let moy=0;for(let i=0;i<data.length;i++)moy+=data[i];moy/=data.length;
+   const barre=document.createElement("i");
+   barre.style.height=Math.max(5,Math.min(38,moy*.9))+"px";
+   const ondes=document.getElementById("ondes");
+   ondes.appendChild(barre);
+   while(ondes.children.length>45)ondes.removeChild(ondes.firstChild);
+  }
+  dessiner();
+ }catch(e){alert("Micro refusé : choisis Autoriser quand tu rentres dans l'application")}
+}
+function arreterVocal(){
+ clearInterval(timerVocal);cancelAnimationFrame(animOndes);
+ document.getElementById("enreg").style.display="none";
+ document.getElementById("barre").style.display="flex";
+ if(rec&&rec.state=="recording")rec.stop();
+}
+function envoyerVocal(){annule=false;arreterVocal()}
+function annulerVocal(){annule=true;arreterVocal()}
+function finVocal(){
+ if(fluxVocal)fluxVocal.getTracks().forEach(t=>t.stop());
+ if(annule)return;
+ const blob=new Blob(chunks,{type:rec.mimeType});
+ if(blob.size>700000)return alert("Vocal trop long.");
+ const duree=Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0");
+ const r=new FileReader();
+ r.onload=()=>poster({texte:"🎤 Vocal "+duree,type:"audio",media:r.result});
+ r.readAsDataURL(blob);
+}
+let pc=null,fluxLocal=null,appelId=null,appelEntrant=null;
+const serveurs={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+async function preparerPC(){
+ pc=new RTCPeerConnection(serveurs);
+ fluxLocal=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
+ document.getElementById("local").srcObject=fluxLocal;
+ fluxLocal.getTracks().forEach(t=>pc.addTrack(t,fluxLocal));
+ pc.ontrack=e=>document.getElementById("distant").srcObject=e.streams[0];
+}
+function montrerAppel(txt,avecRepondre){
+ document.getElementById("appel").style.display="flex";
+ document.getElementById("appelInfo").textContent=txt;
+ document.getElementById("repondre").style.display=avecRepondre?"block":"none";
+}
+async function appeler(){
+ try{
+  montrerAppel("📹 Appel vers "+autrePrive+"...",false);
+  await preparerPC();
+  const ref=db.collection("appels").doc();appelId=ref.id;
+  pc.onicecandidate=e=>{if(e.candidate)ref.collection("candidatsAppelant").add(e.candidate.toJSON())};
+  const offre=await pc.createOffer();await pc.setLocalDescription(offre);
+  await ref.set({de:moi,a:autrePrive,statut:"sonne",offre:{type:offre.type,sdp:offre.sdp},
+   date:firebase.firestore.FieldValue.serverTimestamp()});
+  ref.onSnapshot(async s=>{
+   const d=s.data();if(!d)return;
+   if(d.reponse&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(d.reponse));
+   if(d.statut=="termine")raccrocher(false);
+  });
+  ref.collection("candidatsRepondeur").onSnapshot(s=>s.docChanges().forEach(c=>{
+   if(c.type=="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
+  }));
+ }catch(e){alert("Caméra/micro refusés ou erreur : "+e.message);raccrocher(false)}
+}
+function ecouterAppels(){
+ db.collection("appels").where("a","==",moi).where("statut","==","sonne")
+ .onSnapshot(s=>s.docChanges().forEach(c=>{
+  if(c.type=="added"){
+   appelEntrant={id:c.doc.id,...c.doc.data()};
+   montrerAppel("📹 Appel vidéo entrant de "+appelEntrant.de,true);
+  }
+ }));
+}
+async function repondre(){
+ try{
+  document.getElementById("repondre").style.display="none";
+  document.getElementById("appelInfo").textContent="📹 En appel avec "+appelEntrant.de;
+  await preparerPC();appelId=appelEntrant.id;
+  const ref=db.collection("appels").doc(appelId);
+  pc.onicecandidate=e=>{if(e.candidate)ref.collection("candidatsRepondeur").add(e.candidate.toJSON())};
+  await pc.setRemoteDescription(new RTCSessionDescription(appelEntrant.offre));
+  const rep=await pc.createAnswer();await pc.setLocalDescription(rep);
+  await ref.update({reponse:{type:rep.type,sdp:rep.sdp},statut:"enCours"});
+  ref.collection("candidatsAppelant").onSnapshot(s=>s.docChanges().forEach(c=>{
+   if(c.type=="added")pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
+  }));
+  ref.onSnapshot(s=>{if(s.data()&&s.data().statut=="termine")raccrocher(false)});
+ }catch(e){alert("Erreur appel : "+e.message);raccrocher(false)}
+}
+function raccrocher(prevenir=true){
+ if(prevenir&&appelId)db.collection("appels").doc(appelId).update({statut:"termine"}).catch(()=>{});
+ if(pc)pc.close();pc=null;
+ if(fluxLocal)fluxLocal.getTracks().forEach(t=>t.stop());fluxLocal=null;
+ document.getElementById("appel").style.display="none";
+ appelId=null;appelEntrant=null;
+}
+dessinerSalons();
+</script></body></html>
