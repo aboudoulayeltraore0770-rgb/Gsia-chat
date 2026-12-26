@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gsia-Chat V2 - GSIASTUDIO</title>
+<title>Gsia-Chat - GSIASTUDIO</title>
 <meta name="theme-color" content="#063d24">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -12,6 +12,8 @@ header b{color:gold;font-size:23px}header small{display:block}
 #salons{display:flex;gap:6px;padding:8px;overflow-x:auto;background:#042416}
 #salons button{white-space:nowrap;border:1px solid gold;background:#063d24;color:#fff;padding:8px 12px;border-radius:20px}
 #salons button.on{background:gold;color:#063d24;font-weight:bold}
+#salons button.groupe{border-color:#25d366}
+#btnGroupe{background:#25d366!important;color:#000!important;font-weight:bold}
 #msgs{flex:1;overflow-y:auto;padding:12px;background:#0b3d27}
 .m{background:#fff;color:#111;padding:9px 12px;border-radius:14px;margin:7px 0;max-width:84%;width:fit-content;word-break:break-word}
 .m.me{background:#ffe98a;margin-left:auto}.m b{color:#0a6b3c;font-size:13px;cursor:pointer}
@@ -23,23 +25,56 @@ header b{color:gold;font-size:23px}header small{display:block}
 #texte{flex:1;padding:12px;border-radius:25px;border:0;font-size:16px;min-width:0}
 .rond{background:#0a6b3c;color:#fff;border:0;border-radius:50%;width:45px;height:45px;font-size:20px;flex:none}
 #envoyer{background:gold;color:#000}
-#login{position:fixed;inset:0;background:#063d24;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:9}
-#login h1{color:gold}#pseudo{width:100%;max-width:340px;padding:15px;border-radius:25px;border:0;font-size:17px;text-align:center}
-#entrer{margin-top:14px;background:gold;border:0;padding:15px 35px;border-radius:25px;font-weight:bold;font-size:17px}
+#enreg{display:none;align-items:center;gap:8px;padding:10px;background:#fff;color:#111}
+#pointRouge{width:14px;height:14px;border-radius:50%;background:red;flex:none;animation:clignote 1s infinite}
+@keyframes clignote{50%{opacity:.2}}
+#tempsVocal{font-weight:bold;min-width:42px}
+#ondes{display:flex;align-items:center;gap:2px;flex:1;height:38px;overflow:hidden}
+#ondes i{display:block;width:3px;background:#0a6b3c;border-radius:3px;height:5px;flex:none}
+#login{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;overflow:hidden;
+background:
+radial-gradient(circle at 15% 15%,rgba(255,215,0,.35),transparent 28%),
+radial-gradient(circle at 85% 80%,rgba(37,211,102,.35),transparent 30%),
+radial-gradient(circle at 80% 10%,rgba(255,255,255,.18),transparent 22%),
+linear-gradient(160deg,#021f12,#063d24 45%,#0a6b3c)}
+#login:before{content:"💬  🎤  📹  😍  👥  ⭐  💬  🎓  💼  🤖";position:absolute;top:35px;left:0;right:0;font-size:28px;letter-spacing:12px;opacity:.35}
+#login:after{content:"💬  ❤️  🔥  📸  🎤  👥  💬";position:absolute;bottom:35px;left:0;right:0;font-size:28px;letter-spacing:12px;opacity:.35}
+.logoChat{font-size:78px;background:linear-gradient(145deg,#fff,#ffe98a);width:135px;height:135px;line-height:135px;border-radius:38px;border:4px solid gold;box-shadow:0 15px 40px rgba(0,0,0,.45)}
+#login h1{color:gold;font-size:52px;margin:18px 0 5px;text-shadow:0 4px 12px #000}
+#login .sous{font-size:17px;line-height:1.5;margin:5px 0}
+#login .slogan{color:#ffe98a;font-size:19px;font-weight:bold;line-height:1.45;margin:18px 0 25px;text-shadow:0 2px 8px #000}
+#pseudo{width:100%;max-width:350px;padding:16px;border-radius:28px;border:3px solid gold;font-size:17px;text-align:center;position:relative;z-index:2}
+#entrer{margin-top:14px;background:linear-gradient(90deg,gold,#ffb700);border:0;padding:16px 38px;border-radius:28px;font-weight:bold;font-size:17px;box-shadow:0 8px 22px rgba(0,0,0,.4);position:relative;z-index:2}
+#appel{display:none;position:fixed;inset:0;background:#000;z-index:20;flex-direction:column}
+#distant{flex:1;width:100%;object-fit:cover;background:#111}
+#local{position:absolute;top:15px;right:15px;width:110px;height:150px;object-fit:cover;border:2px solid gold;border-radius:12px}
+#appelInfo{text-align:center;padding:12px;color:gold;font-weight:bold}
+#appelBtns{display:flex;justify-content:center;gap:15px;padding:18px}
+#appelBtns button{border:0;border-radius:50%;width:65px;height:65px;font-size:28px}
+#repondre{background:#25d366}#raccrocher{background:red}
+#btnAppel{display:none;background:gold;border:0;padding:12px;font-weight:bold;font-size:16px}
 </style></head><body>
 
 <div id="login">
-<h1>💬 Gsia-Chat</h1>
-<p>GSIASTUDIO<br>Enseignants · Entrepreneurs · Particuliers<br>Influenceurs & Influenceuses<br><br>Avec Génie Savant d'IA, on s'en sort toujours gagnant</p>
+<div class="logoChat">💬</div>
+<h1>Gsia-Chat</h1>
+<p class="sous">GSIASTUDIO<br>Enseignants · Entrepreneurs · Particuliers<br>Influenceurs & Influenceuses</p>
+<p class="slogan">Avec Génie Savant d'IA,<br>on s'en sort toujours gagnant</p>
 <input id="pseudo" placeholder="Écris ton nom / pseudo">
 <button id="entrer" onclick="entrer()">ENTRER DANS LE CHAT ➜</button>
-<p><small>Par BAH ARIZIKI Aboudoulaye<br>WhatsApp : 92 81 75 93 / 98 22 14 95</small></p>
 </div>
 
-<header><b>💬 Gsia-Chat V2</b><small id="qui">GSIASTUDIO</small></header>
+<header><b>💬 Gsia-Chat</b><small id="qui">GSIASTUDIO</small></header>
 <div id="salons"></div>
+<button id="btnAppel" onclick="appeler()">📹 APPEL VIDÉO</button>
 <div id="msgs"></div>
 <div id="emojis"></div>
+<div id="enreg">
+<div id="pointRouge"></div><div id="tempsVocal">0:00</div>
+<div id="ondes"></div>
+<button class="rond" style="background:#eee" onclick="annulerVocal()">🗑️</button>
+<button class="rond" style="background:#25d366" onclick="envoyerVocal()">➤</button>
+</div>
 <div id="barre">
 <button class="rond" onclick="toggleEmojis()">😀</button>
 <button class="rond" onclick="document.getElementById('fichier').click()">📎</button>
@@ -47,6 +82,16 @@ header b{color:gold;font-size:23px}header small{display:block}
 <input id="texte" placeholder="Écris ton message..." onkeydown="if(event.key=='Enter')envoyer()">
 <button class="rond" id="micro" onclick="vocal()">🎤</button>
 <button class="rond" id="envoyer" onclick="envoyer()">➤</button>
+</div>
+
+<div id="appel">
+<div id="appelInfo">Appel...</div>
+<video id="distant" autoplay playsinline></video>
+<video id="local" autoplay muted playsinline></video>
+<div id="appelBtns">
+<button id="repondre" onclick="repondre()">📞</button>
+<button id="raccrocher" onclick="raccrocher()">📵</button>
+</div>
 </div>
 
 <script>
@@ -59,13 +104,38 @@ messagingSenderId:"713926191858",
 appId:"1:713926191858:web:565b0260f32d6e8d2ebe6b"
 });
 const db=firebase.firestore();
-let moi=localStorage.getItem("gsia_pseudo")||"", salon="general", TOUS=[];
+let moi=localStorage.getItem("gsia_pseudo")||"", salon="general", TOUS=[], autrePrive="", GROUPES=[];
 const SALONS=[["general","🌍 Général"],["enseignants","🎓 Enseignants APC"],["entrepreneurs","💼 Entrepreneurs"],["influenceurs","⭐ Influenceurs & Influenceuses"],["particuliers","👥 Particuliers"],["ia-business","🤖 IA & Business"],["couple","❤️ Le Couple Apaisé"]];
-const box=document.getElementById("salons");
-SALONS.forEach(s=>{
- let b=document.createElement("button");b.textContent=s[1];b.id="b-"+s[0];
- b.onclick=()=>{salon=s[0];afficher()};box.appendChild(b);
-});
+function dessinerSalons(){
+ const box=document.getElementById("salons");box.innerHTML="";
+ SALONS.forEach(s=>{
+  let b=document.createElement("button");b.textContent=s[1];
+  if(salon==s[0])b.className="on";
+  b.onclick=()=>{salon=s[0];autrePrive="";afficher()};box.appendChild(b);
+ });
+ GROUPES.forEach(g=>{
+  let b=document.createElement("button");b.textContent="👥 "+g.nom;
+  b.className="groupe"+(salon=="groupe:"+g.id?" on":"");
+  b.onclick=()=>{salon="groupe:"+g.id;autrePrive="";afficher()};box.appendChild(b);
+ });
+ let bg=document.createElement("button");bg.id="btnGroupe";bg.textContent="➕ Groupe";
+ bg.onclick=creerGroupe;box.appendChild(bg);
+}
+function creerGroupe(){
+ const nom=prompt("Nom du groupe ?\nExemple : Famille, CM1 Les Champions, Business Lomé");
+ if(!nom||!nom.trim())return;
+ db.collection("groupes").add({nom:nom.trim(),createur:moi,
+  date:firebase.firestore.FieldValue.serverTimestamp()})
+ .then(ref=>{
+  salon="groupe:"+ref.id;autrePrive="";
+  poster({texte:"👥 "+moi+" a créé le groupe "+nom.trim(),type:"texte"});
+  afficher();alert("✅ Groupe créé : "+nom.trim());
+ }).catch(e=>alert("Erreur : "+e.message));
+}
+db.collection("groupes").orderBy("date","asc").onSnapshot(snap=>{
+ GROUPES=[];snap.forEach(d=>GROUPES.push({id:d.id,...d.data()}));
+ dessinerSalons();
+},e=>console.log(e.message));
 const EM="😀😂🤣😍🥰😘😎🤩🥳😇🙏👏👍👎❤️💛💚🔥⭐🎉🎓💼📚🤖💡💰📱✅❌⚠️👋🤝💪😢😭😡🤔😴🌍🇹🇬";
 const ez=document.getElementById("emojis");
 [...EM].forEach(e=>{let s=document.createElement("span");s.textContent=e;
@@ -81,77 +151,16 @@ function entrer(){
  localStorage.setItem("gsia_pseudo",moi);
  document.getElementById("login").style.display="none";
  document.getElementById("qui").textContent="Connecté : "+moi+" · clique un nom pour le privé 🔒";
- afficher();
+ afficher();ecouterAppels();
 }
 function prive(autre){
  if(autre==moi)return;
- salon="prive:"+[moi,autre].sort().join("|");
- document.querySelectorAll("#salons button").forEach(b=>b.classList.remove("on"));
- afficher();alert("🔒 Discussion privée avec "+autre);
+ autrePrive=autre;salon="prive:"+[moi,autre].sort().join("|");
+ afficher();alert("🔒 Privé avec "+autre+"\nBouton 📹 APPEL VIDÉO en haut");
 }
 function afficher(){
- SALONS.forEach(s=>document.getElementById("b-"+s[0]).classList.toggle("on",s[0]==salon));
+ dessinerSalons();
+ document.getElementById("btnAppel").style.display=autrePrive?"block":"none";
+ if(autrePrive)document.getElementById("btnAppel").textContent="📹 APPEL VIDÉO AVEC "+autrePrive;
  const z=document.getElementById("msgs");z.innerHTML="";
- if(salon.startsWith("prive:")){
-  let d=document.createElement("div");d.style.textAlign="center";
-  d.innerHTML="🔒 Privé avec <b></b>";d.querySelector("b").textContent=salon.replace("prive:","").replace(moi,"").replace("|","");
-  z.appendChild(d);
- }
- TOUS.filter(m=>m.salon==salon).forEach(m=>{
-  const div=document.createElement("div");
-  div.className="m"+(m.nom==moi?" me":"");
-  const h=m.date?m.date.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-  let corps="";
-  if(m.type=="image")corps='<img src="'+m.media+'">';
-  else if(m.type=="video")corps='<video controls src="'+m.media+'"></video>';
-  else if(m.type=="audio")corps='<audio controls src="'+m.media+'"></audio>';
-  div.innerHTML="<b></b><br><span></span>"+corps+"<small>"+h+"</small>";
-  const bn=div.querySelector("b");bn.textContent=m.nom;bn.onclick=()=>prive(m.nom);
-  div.querySelector("span").textContent=m.texte||"";
-  z.appendChild(div);
- });
- z.scrollTop=z.scrollHeight;
-}
-function poster(data){
- data.nom=moi;data.salon=salon;
- data.date=firebase.firestore.FieldValue.serverTimestamp();
- db.collection("messages").add(data).catch(e=>alert("Trop lourd ou erreur : "+e.message));
-}
-function envoyer(){
- const t=document.getElementById("texte"),v=t.value.trim();
- if(!v)return;t.value="";ez.style.display="none";
- poster({texte:v,type:"texte"});
-}
-function envoyerFichier(inp){
- const f=inp.files[0];if(!f)return;inp.value="";
- if(f.type.startsWith("image/")){
-  const img=new Image();img.src=URL.createObjectURL(f);
-  img.onload=()=>{
-   const c=document.createElement("canvas"),r=Math.min(1,800/img.width);
-   c.width=img.width*r;c.height=img.height*r;
-   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-   poster({texte:"",type:"image",media:c.toDataURL("image/jpeg",.7)});
-  };
- }else{
-  if(f.size>700000)return alert("Vidéo trop lourde. Maximum petite vidéo de moins de 700 Ko pour le gratuit.");
-  const r=new FileReader();r.onload=()=>poster({texte:"",type:"video",media:r.result});r.readAsDataURL(f);
- }
-}
-let rec=null,chunks=[];
-async function vocal(){
- const btn=document.getElementById("micro");
- if(rec&&rec.state=="recording"){rec.stop();btn.textContent="🎤";return}
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  rec=new MediaRecorder(stream);chunks=[];
-  rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=()=>{
-   stream.getTracks().forEach(t=>t.stop());
-   const blob=new Blob(chunks,{type:rec.mimeType});
-   if(blob.size>700000)return alert("Vocal trop long, fais plus court.");
-   const r=new FileReader();r.onload=()=>poster({texte:"🎤 Vocal",type:"audio",media:r.result});r.readAsDataURL(blob);
-  };
-  rec.start();btn.textContent="⏹️";alert("🎤 Ça enregistre... reclique ⏹️ pour envoyer");
- }catch(e){alert("Micro refusé : autorise le micro dans Chrome")}
-}
-</script></body></html>
+ TOUS.filter(m=>m.salon==sal
