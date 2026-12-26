@@ -889,4 +889,43 @@ if(gsiaFav&&gsiaFav.parentElement){
   };
   gsiaFav.parentElement.appendChild(b);
 }
+// ===== GSIA-CHAT V12 MENU 3 POINTS + PARAMETRES =====
+const gsiaPoints=document.createElement("button");
+gsiaPoints.textContent="⋮";
+gsiaPoints.style.cssText="position:fixed;top:8px;right:10px;z-index:10003;background:none;border:none;color:#f5d76e;font-size:30px;font-weight:bold;padding:2px 10px";
+document.body.appendChild(gsiaPoints);
+function gsiaReglage(cle,defaut){return localStorage.getItem(cle)??defaut;}
+gsiaPoints.onclick=()=>{
+  const items=[["⚙️","Paramètres"],["🗄️","Discussions archivées"],["⭐","Messages favoris"],["🎨","Mes créations"],["👥","Nouveau groupe"],["📢","Nouvelle diffusion"],["❓","Aide Gsia-Chat"],["ℹ️","À propos GSIASTUDIO"]];
+  const p=gsiaPanneau("⋮ Menu",
+    items.map(([ic,nom],i)=>"<div class='gsiaMenu12' data-i='"+i+"' style='padding:14px 6px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer'>"+ic+" &nbsp;"+nom+"</div>").join(""));
+  p.querySelectorAll(".gsiaMenu12").forEach(d=>d.onclick=()=>{
+    const nom=items[+d.dataset.i][1]; p.remove();
+    if(nom==="Paramètres")gsiaParametres();
+    else if(nom==="Mes créations"){const b=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Créations"));if(b)b.click();}
+    else if(nom==="À propos GSIASTUDIO")gsiaPanneau("ℹ️ À propos","<p style='text-align:center'><b>GSIA-CHAT</b><br>par GSIASTUDIO 🇹🇬<br><br><i>Avec Génie Savant d'IA,<br>on s'en sort toujours gagnant</i></p>");
+    else if(nom==="Aide Gsia-Chat")gsiaPanneau("❓ Aide","<p>📎 Épingle : musique, cartes IA, santé, vidéo<br>↩️ Répondre &nbsp; 🗑️ Supprimer<br>📋 Appui long : copier<br>🌸 Réactions animées<br>📥 Inbox : discussions privées<br>👥 Groupe : les salons</p>");
+    else gsiaPanneau(nom,"<p style='text-align:center;padding:14px'>Bientôt disponible dans une prochaine version 🚀</p>");
+  });
+};
+function gsiaParametres(){
+  const p=gsiaPanneau("⚙️ Paramètres",
+    [["🔔 Son des notifications","gsiaSon"],["📳 Vibration","gsiaVib"],["🌙 Mode sombre","gsiaSombre"]]
+    .map(([nom,cle])=>"<div style='display:flex;justify-content:space-between;align-items:center;padding:14px 6px;border-bottom:1px solid #eee;font-size:16px'><span>"+nom+"</span><button class='gsiaTgl' data-cle='"+cle+"' style='border:none;border-radius:20px;padding:7px 16px;font-weight:bold;background:"+(gsiaReglage(cle,"1")==="1"?"#0b3d27;color:#f5d76e":"#ddd;color:#666")+"'>"+(gsiaReglage(cle,"1")==="1"?"OUI":"NON")+"</button></div>").join("")
+    +"<div style='padding:14px 6px;font-size:16px'>🔤 Taille du texte<br><br>"
+    +["Petit","Normal","Grand"].map((t,i)=>"<button class='gsiaTaille' data-t='"+(13+i*3)+"' style='margin-right:8px;border:2px solid #d4af37;background:#fff8e1;border-radius:12px;padding:9px 14px;font-weight:bold'>"+t+"</button>").join("")+"</div>");
+  p.querySelectorAll(".gsiaTgl").forEach(b=>b.onclick=()=>{
+    const cle=b.dataset.cle, val=gsiaReglage(cle,"1")==="1"?"0":"1";
+    localStorage.setItem(cle,val);
+    if(cle==="gsiaSombre")document.body.style.filter=val==="1"?"brightness(.82)":"";
+    gsiaParametres();
+  });
+  p.querySelectorAll(".gsiaTaille").forEach(b=>b.onclick=()=>{
+    const m=document.getElementById("msgs"); if(m)m.style.fontSize=b.dataset.t+"px";
+    localStorage.setItem("gsiaTaille",b.dataset.t);
+  });
+}
+const gsiaT=localStorage.getItem("gsiaTaille");
+if(gsiaT){const m=document.getElementById("msgs");if(m)m.style.fontSize=gsiaT+"px";}
+if(localStorage.getItem("gsiaSombre")==="1")document.body.style.filter="brightness(.82)";
 </script></body></html>
