@@ -952,47 +952,6 @@ function gsiaVerifierEcran(){
 }
 setInterval(gsiaVerifierEcran,400);
 gsiaVerifierEcran();
-// ===== GSIA-CHAT V14 APPEL VOCAL + VIDEO REDUIT + 3 POINTS =====
-// 1. Réduire l'ancien gros rond appel vidéo
-document.querySelectorAll("button,div,a").forEach(el=>{
-  const r=el.getBoundingClientRect();
-  if(r.top<95&&r.right>window.innerWidth-90&&r.width>48&&r.width<110&&r.height>48){
-    el.style.width="38px";el.style.height="38px";
-    el.style.fontSize="19px";el.style.padding="0";
-    el.style.position="fixed";el.style.top="14px";el.style.right="96px";el.style.zIndex="10004";
-    el.dataset.gsiaVideo="1";
-  }
-});
-// 2. Bouton appel vocal 📞
-const gsiaVocal=document.createElement("button");
-gsiaVocal.textContent="📞";
-gsiaVocal.title="Appel vocal";
-gsiaVocal.style.cssText="position:fixed;top:14px;right:54px;z-index:10004;width:38px;height:38px;border-radius:50%;border:2px solid #d4af37;background:#14532d;font-size:18px;padding:0";
-gsiaVocal.onclick=()=>{
-  const v=document.querySelector("[data-gsia-video]");
-  if(v)v.click();
-  else gsiaPanneau("📞 Appel vocal","<p style='text-align:center;padding:12px'>Choisis une personne dans 📥 Inbox,<br>puis lance l'appel vocal.</p>");
-};
-document.body.appendChild(gsiaVocal);
-// 3. Les 3 points bien à part, à l'extrême droite
-const gsiaPts14=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="⋮");
-if(gsiaPts14){
-  gsiaPts14.style.top="10px";gsiaPts14.style.right="4px";
-  gsiaPts14.style.fontSize="26px";gsiaPts14.style.width="38px";
-}
-// 4. Empêcher le texte Connecté de déborder sous les icônes
-document.querySelectorAll("div,p,span").forEach(el=>{
-  if(el.children.length===0&&el.textContent.includes("Connecté")){
-    el.style.maxWidth="62%";el.style.margin="0 auto";
-    el.style.whiteSpace="nowrap";el.style.overflow="hidden";el.style.textOverflow="ellipsis";
-  }
-});
-// 5. Cacher l'appel vocal sur l'écran d'accueil aussi
-setInterval(()=>{
-  const msgs=document.getElementById("msgs");
-  const dedans=msgs&&msgs.offsetParent!==null&&msgs.getBoundingClientRect().height>50;
-  gsiaVocal.style.display=dedans?"block":"none";
-},400);
 // ===== GSIA-CHAT V15 ICONES BLEUES SANS ROND + ACCUEIL PROPRE =====
 // 1. Trouver et cacher l'ancien gros rond vidéo jaune
 let gsiaAncienVideo=null;
