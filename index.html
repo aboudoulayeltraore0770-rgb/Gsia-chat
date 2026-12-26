@@ -50,13 +50,17 @@ appId:"1:713926191858:web:565b0260f32d6e8d2ebe6b"
 });
 const db=firebase.firestore();
 let moi=localStorage.getItem("gsia_pseudo")||"";
-let salon="general", stop=null;
+let salon="general";
 const SALONS=[["general","🌍 Général"],["enseignants","🎓 Enseignants APC"],["entrepreneurs","💼 Entrepreneurs"],["influenceurs","⭐ Influenceurs & Influenceuses"],["particuliers","👥 Particuliers"],["ia-business","🤖 IA & Business"],["couple","❤️ Le Couple Apaisé"]];
 const box=document.getElementById("salons");
 SALONS.forEach(s=>{
  let b=document.createElement("button");b.textContent=s[1];b.id="b-"+s[0];
- b.onclick=()=>{salon=s[0];ecouter()};box.appendChild(b);
+ b.onclick=()=>{salon=s[0];afficher()};box.appendChild(b);
 });
+let TOUS=[];
+db.collection("messages").orderBy("date","asc").limitToLast(300).onSnapshot(snap=>{
+ TOUS=[];snap.forEach(d=>TOUS.push(d.data()));afficher();
+},e=>alert("Erreur : "+e.message));
 if(moi)document.getElementById("pseudo").value=moi;
 function entrer(){
  moi=document.getElementById("pseudo").value.trim();
@@ -64,26 +68,22 @@ function entrer(){
  localStorage.setItem("gsia_pseudo",moi);
  document.getElementById("login").style.display="none";
  document.getElementById("qui").textContent="Connecté : "+moi;
- ecouter();
+ afficher();
 }
-function ecouter(){
+function afficher(){
  document.querySelectorAll("#salons button").forEach(b=>b.classList.remove("on"));
  document.getElementById("b-"+salon).classList.add("on");
- if(stop)stop();
- stop=db.collection("messages").where("salon","==",salon).orderBy("date","asc").limitToLast(100)
- .onSnapshot(snap=>{
-  const z=document.getElementById("msgs");z.innerHTML="";
-  snap.forEach(d=>{
-   const m=d.data(),div=document.createElement("div");
-   div.className="m"+(m.nom==moi?" me":"");
-   const h=m.date?m.date.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-   div.innerHTML="<b></b><br><span></span><small>"+h+"</small>";
-   div.querySelector("b").textContent=m.nom;
-   div.querySelector("span").textContent=m.texte;
-   z.appendChild(div);
-  });
-  z.scrollTop=z.scrollHeight;
- },e=>alert("Erreur : "+e.message));
+ const z=document.getElementById("msgs");z.innerHTML="";
+ TOUS.filter(m=>m.salon==salon).forEach(m=>{
+  const div=document.createElement("div");
+  div.className="m"+(m.nom==moi?" me":"");
+  const h=m.date?m.date.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
+  div.innerHTML="<b></b><br><span></span><small>"+h+"</small>";
+  div.querySelector("b").textContent=m.nom;
+  div.querySelector("span").textContent=m.texte;
+  z.appendChild(div);
+ });
+ z.scrollTop=z.scrollHeight;
 }
 function envoyer(){
  const t=document.getElementById("texte"),v=t.value.trim();
