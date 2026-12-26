@@ -1,1 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gsia-Chat - GSIASTUDIO</title>
+<meta name="theme-color" content="#063d24">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="fond.jpg">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#062e1c;color:#fff;height:100dvh;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#063d24,#0a6b3c);padding:10px;text-align:center;border-bottom:3px solid gold;position:relative}
+header b{color:gold;font-size:23px}header small{display:block}
+#btnAppelHaut{position:absolute;right:10px;top:12px;background:gold;border:0;border-radius:50%;width:48px;height:48px;font-size:23px}
+#salons{display:flex;gap:6px;padding:8px;overflow-x:auto;background:#042416}
+#salons button{white-space:nowrap;border:1px solid gold;background:#063d24;color:#fff;padding:8px 12px;border-radius:20px}
+#salons button.on{background:gold;color:#063d24;font-weight:bold}
+#salons button.groupe{border-color:#25d366}
+#btnGroupe{background:#25d366!important;color:#000!important;font-weight:bold}
+#btnBuzz{background:linear-gradient(90deg,#ff0050,#ff7a00)!important;color:#fff!important;font-weight:bold;border:0!important}
+#msgs{flex:1;overflow-y:auto;padding:12px;background:#0b3d27}
+.m{background:#fff;color:#111;padding:9px 12px;border-radius:14px;margin:7px 0;max-width:84%;width:fit-content;word-break:break-word;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.m.me{background:#ffe98a;margin-left:auto}.m b{color:#0a6b3c;font-size:13px;cursor:pointer}
+.m small{display:block;color:#666;font-size:11px;text-align:right}
+.m img,.m video{max-width:100%;border-radius:10px;margin-top:5px}.m audio{width:220px}
+#buzz{display:none;flex:1;overflow-y:auto;scroll-snap-type:y mandatory;background:#000}
+.buzzVideo{height:100%;scroll-snap-align:start;position:relative}
+.buzzVideo video{width:100%;height:100%;object-fit:cover}
+.buzzInfo{position:absolute;left:12px;bottom:75px;text-shadow:0 2px 8px #000}
+.buzzInfo b{color:gold;font-size:19px}
+#btnCreerBuzz{display:none;background:linear-gradient(90deg,#ff0050,#ff7a00);color:#fff;border:0;padding:14px;font-weight:bold;font-size:17px}
+#emojis{display:none;flex-wrap:wrap;gap:2px;padding:8px;background:#fff;font-size:26px;max-height:150px;overflow-y:auto}
+#emojis span{cursor:pointer;padding:3px}
+#barre{display:flex;gap:5px;padding:8px;background:#042416;align-items:center}
+#texte{flex:1;padding:12px;border-radius:25px;border:0;font-size:16px;min-width:0}
+.rond{background:#0a6b3c;color:#fff;border:0;border-radius:50%;width:45px;height:45px;font-size:20px;flex:none}
+#envoyer{background:gold;color:#000}
+#enreg{display:none;align-items:center;gap:8px;padding:10px;background:#fff;color:#111}
+#pointRouge{width:14px;height:14px;border-radius:50%;background:red;flex:none;animation:clignote 1s infinite}
+@keyframes clignote{50%{opacity:.2}}
+#tempsVocal{font-weight:bold;min-width:42px}
+#ondes{display:flex;align-items:center;gap:2px;flex:1;height:38px;overflow:hidden}
+#ondes i{display:block;width:3px;background:#0a6b3c;border-radius:3px;height:5px;flex:none}
+#menuPiece{display:none;background:#fff;color:#111;padding:14px 10px 20px;border-radius:22px 22px 0 0}
+#menuPiece .trait{width:45px;height:5px;background:#bbb;border-radius:5px;margin:0 auto 16px}
+.pieces{display:flex;justify-content:space-around;text-align:center;font-size:14px}
+.pieces div{cursor:pointer}.pieces span{display:block;font-size:34px;background:#eef7f1;border:1px solid #ddd;border-radius:22px;padding:12px 20px;margin-bottom:6px}
+#login{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:25px 25px 45px;text-align:center;
+background:linear-gradient(rgba(0,0,0,0) 45%,rgba(2,31,18,.88) 78%),url("fond.jpg") center/cover no-repeat #063d24}
+#login .slogan{color:#ffe98a;font-size:19px;font-weight:bold;line-height:1.45;margin:0 0 18px;text-shadow:0 2px 10px #000}
+#pseudo{width:100%;max-width:350px;padding:16px;border-radius:28px;border:3px solid gold;font-size:17px;text-align:center}
+#entrer{margin-top:12px;background:linear-gradient(90deg,gold,#ffb700);border:0;padding:16px 38px;border-radius:28px;font-weight:bold;font-size:17px;width:100%;max-width:350px}
+#installer{margin-top:10px;background:#25d366;color:#fff;border:0;padding:14px 30px;border-radius:28px;font-weight:bold;font-size:16px;width:100%;max-width:350px}
+#appel,#cameraBuzz{display:none;position:fixed;inset:0;background:#000;z-index:20;flex-direction:column}
+#distant,#videoBuzz{flex:1;width:100%;object-fit:cover;background:#111}
+#local{position:absolute;top:15px;right:15px;width:110px;height:150px;object-fit:cover;border:2px solid gold;border-radius:12px}
+#appelInfo,#buzzInfo{text-align:center;padding:12px;color:gold;font-weight:bold}
+#appelBtns,#buzzBtns{display:flex;justify-content:center;gap:15px;padding:18px}
+#appelBtns button,#buzzBtns button{border:0;border-radius:50%;width:65px;height:65px;font-size:28px}
+#repondre{background:#25d366}#raccrocher{background:red}
+#btnAppel{display:none;background:gold;border:0;padding:12px;font-weight:bold;font-size:16px}
+</style></head><body>
 
+<div id="login">
+<p class="slogan">Avec Génie Savant d'IA,<br>on s'en sort toujours gagnant</p>
+<input id="pseudo" placeholder="Écris ton nom / pseudo">
+<button id="entrer" onclick="entrer()">ENTRER DANS LE CHAT ➜</button>
+<button id="installer" onclick="installerApp()">📲 INSTALLER GSIA-CHAT</button>
+</div>
+
+<header><b>💬 Gsia-Chat</b><small id="qui">GSIASTUDIO</small>
+<button id="btnAppelHaut" onclick="appelerQui()">📹</button></header>
+<div id="salons"></div>
+<button id="btnAppel" onclick="appeler()">📹 APPEL VIDÉO</button>
+<button id="btnCreerBuzz" onclick="creerBuzz()">➕ CRÉER MA VIDÉO BUZZ 🔥</button>
+<div id="msgs"></div><div id="buzz"></div><div id="emojis"></div>
+<div id="menuPiece"><div class="trait"></div><div class="pieces">
+<div onclick="choisir('galerie')"><span>🖼️</span>Galerie</div>
+<div onclick="choisir('camera')"><span>📷</span>Caméra</div>
+<div onclick="choisir('document')"><span>📄</span>Document</div>
+<div onclick="choisir('buzz')"><span>🔥</span>Vidéo Buzz</div>
+</div></div>
+<div id="enreg">
+<div id="pointRouge"></div><div id="tempsVocal">0:00</div><div id="ondes"></div>
+<button class="rond" style="background:#eee" onclick="annulerVocal()">🗑️</button>
+<button class="rond" style="background:#25d366" onclick="envoyerVocal()">➤</button>
+</div>
+<div id="barre">
+<button class="rond" onclick="toggleEmojis()">😀</button>
+<button class="rond" onclick="togglePiece()">📎</button>
+<input type="file" id="fGalerie" accept="image/*,video/*" hidden onchange="envoyerFichier(this)">
+<input type="file" id="fCamera" accept="image/*,video/*" capture="environment" hidden onchange="envoyerFichier(this)">
+<input type="file" id="fDocument" hidden onchange="envoyerDocument(this)">
+<input id="texte" placeholder="Écris ton message..." onkeydown="if(event.key=='Enter')envoyer()">
+<button class="rond" id="micro" onclick="vocal()">🎤</button>
+<button class="rond" id="envoyer" onclick="envoyer()">➤</button>
+</div>
+
+<div id="appel"><div id="appelInfo">Appel...</div>
+<video id="distant" autoplay playsinline></video>
+<video id="local" autoplay muted playsinline></video>
+<div id="appelBtns"><button id="repondre" onclick="repondre()">📞</button>
+<button id="raccrocher" onclick="raccrocher()">📵</button></div></div>
+
+<div id="cameraBuzz"><div id="buzzInfo">🔥 Filme ta vidéo Buzz, 15 secondes maximum</div>
+<video id="videoBuzz" autoplay muted playsinline></video>
+<div id="buzzBtns"><button style="background:red" id="btnFilmer" onclick="filmerBuzz()">⏺️</button>
+<button style="background:#555" onclick="fermerBuzz()">✖️</button></div></div>
+
+<script>
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+let inviteInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inviteInstall=e});
+async function installerApp(){
+ if(inviteInstall){inviteInstall.prompt();await inviteInstall.userChoice;inviteInstall=null}
+ else alert("📲 Pour installer Gsia-Chat :\n\n1. Clique les 3 points ⋮ en haut de Chrome\n2. Clique Installer l'application\n   ou Ajouter à l'écran d'accueil\n3. Clique Installer");
+}
+firebase.initializeApp({
+apiKey:"AIzaSyBe5qfqsVFVEaswylPg0xTpLM5xNgoIAg4",
+authDomain:"gsia-chat.firebaseapp.com",projectId:"gsia-chat",
+storageBucket:"gsia-chat.firebasestorage.app",
+messagingSenderId:"713926191858",
+appId:"1:713926191858:web:565b0260f32d6e8d2ebe6b"});
+const db=firebase.firestore(), ADMIN="BAH ARIZIKI Aboudoulaye";
+let moi=localStorage.getItem("gsia_pseudo")||"", salon="general", TOUS=[], autrePrive="", GROUPES=[];
+const SALONS=[["general","🌍 Général"],["enseignants","🎓 Enseignants APC"],["entrepreneurs","💼 Entrepreneurs"],["influenceurs","⭐ Influenceurs & Influenceuses"],["particuliers","👥 Particuliers"],["ia-business","🤖 IA & Business"],["couple","❤️ Le Couple Apaisé"]];
+function dessinerSalons(){
+ const box=document.getElementById("salons");box.innerHTML="";
+ let bb=document.createElement("button");bb.id="btnBuzz";bb.textContent="🔥 Buzz";
+ if(salon=="buzz")bb.className="on";
+ bb.onclick=()=>{salon="buzz";autrePrive="";afficher()};box.appendChild(bb);
+ SALONS.forEach(s=>{let b=document.createElement("button");b.textContent=s[1];
+  if(salon==s[0])b.className="on";
+  b.onclick=()=>{salon=s[0];autrePrive="";afficher()};box.appendChild(b)});
+ GROUPES.forEach(g=>{let b=document.createElement("button");b.textContent="👥 "+g.nom;
+  b.className="groupe"+(salon=="groupe:"+g.id?" on":"");
+  b.onclick=()=>{salon="groupe:"+g.id;autrePrive="";afficher()};box.appendChild(b)});
+ let bg=document.createElement("button");bg.id="btnGroupe";bg.textContent="➕ Groupe";
+ bg.onclick=creerGroupe;box.appendChild(bg);
+}
+function creerGroupe(){
+ const nom=prompt("Nom du groupe ?");if(!nom||!nom.trim())return;
+ db.collection("groupes").add({nom:nom.trim(),createur:moi,
+ date:firebase.firestore.FieldValue.serverTimestamp()})
+ .then(ref=>{salon="groupe:"+ref.id;autrePrive="";
+  poster({texte:"👥 "+moi+" a créé le groupe "+nom.trim(),type:"texte"});
+  afficher();alert("✅ Groupe créé : "+nom.trim())});
+}
+db.collection("groupes").orderBy("date","asc").onSnapshot(s=>{
+ GROUPES=[];s.forEach(d=>GROUPES.push({id:d.id,...d.data()}));dessinerSalons()});
+const EM="😀😂🤣😍🥰😘😎🤩🥳😇🙏👏👍👎❤️💛💚🔥⭐🎉🎓💼📚🤖💡💰📱✅❌⚠️👋🤝💪😢😭😡🤔😴🌍🇹🇬";
+const ez=document.getElementById("emojis");
+[...EM].forEach(e=>{let s=document.createElement("span");s.textContent=e;
+ s.onclick=()=>document.getElementById("texte").value+=e;ez.appendChild(s)});
+function toggleEmojis(){ez.style.display=ez.style.display=="flex"?"none":"flex"}
+function togglePiece(){const m=document.getElementById("menuPiece");
+ m.style.display=m.style.display=="block"?"none":"block"}
+function choisir(q){
+ document.getElementById("menuPiece").style.display="none";
+ if(q=="galerie")document.getElementById("fGalerie").click();
+ if(q=="camera")document.getElementById("fCamera").click();
+ if(q=="document")document.getElementById("fDocument").click();
+ if(q=="buzz"){salon="buzz";afficher();creerBuzz()}
+}
+db.collection("messages").orderBy("date","asc").limitToLast(300).onSnapshot(s=>{
+ TOUS=[];s.forEach(d=>TOUS.push({id:d.id,...d.data()}));afficher();
+},e=>alert("Erreur : "+e.message));
+if(moi)document.getElementById("pseudo").value=moi;
+function entrer(){
+ moi=document.getElementById("pseudo").value.trim();
+ if(!moi)return alert("Écris ton nom d'abord");
+ localStorage.setItem("gsia_pseudo",moi);
+ document.getElementById("login").style.display="none";
+ document.getElementById("qui").textContent="Connecté : "+moi+" · 📹 en haut = appel vidéo";
+ afficher();ecouterAppels();
+}
+function prive(a){if(a==moi)return;autrePrive=a;
+ salon="prive:"+[moi,a].sort().join("|");afficher();alert("🔒 Privé avec "+a)}
+function supprimerMessage(m){
+ if(m.nom!=moi&&moi!=ADMIN)return alert("Tu peux supprimer seulement tes messages.");
+ if(!confirm("🗑️ Supprimer pour tout le monde ?"))return;
+ db.collection("messages").doc(m.id).delete();
+}
+function appuiLong(div,m){
+ let t=null;const d=()=>t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(60);supprimerMessage(m)},650);
+ const f=()=>clearTimeout(t);
+ div.addEventListener("touchstart",d,{passive:true});
+ div.addEventListener("touchend",f);div.addEventListener("touchmove",f);
+ div.addEventListener("mousedown",d);div.addEventListener("mouseup",f);
+ div.addEventListener("contextmenu",e=>{e.preventDefault();supprimerMessage(m)});
+}
+function afficher(){
+ dessinerSalons();const estBuzz=salon=="buzz";
+ document.getElementById("msgs").style.display=estBuzz?"none":"block";
+ document.getElementById("buzz").style.display=estBuzz?"block":"none";
+ document.getElementById("btnCreerBuzz").style.display=estBuzz?"block":"none";
+ document.getElementById("barre").style.display=estBuzz?"none":"flex";
+ document.getElementById("btnAppel").style.display=autrePrive?"block":"none";
+ if(autrePrive)document.getElementById("btnAppel").textContent="📹 APPEL VIDÉO AVEC "+autrePrive;
+ if(estBuzz){
+  const z=document.getElementById("buzz");z.innerHTML="";
+  const videos=TOUS.filter(m=>m.salon=="buzz"&&m.type=="video").reverse();
+  if(!videos.length)z.innerHTML="<p style='text-align:center;padding:60px 20px'>🔥 Aucune vidéo Buzz.<br><br>Clique ➕ CRÉER MA VIDÉO BUZZ</p>";
+  videos.forEach(m=>{const d=document.createElement("div");d.className="buzzVideo";
+   d.innerHTML='<video controls loop playsinline src="'+m.media+'"></video><div class="buzzInfo"><b></b><br><span></span></div>';
+   d.querySelector("b").textContent="@"+m.nom;
+   d.querySelector("span").textContent=m.texte||"🔥 Gsia-Chat Buzz";
+   appuiLong(d,m);z.appendChild(d)});return;
+ }
+ const z=document.getElementById("msgs");z.innerHTML="";
+ TOUS.filter(m=>m.salon==salon).forEach(m=>{
+  const div=document.createElement("div");div.className="m"+(m.nom==moi?" me":"");
+  const h=m.date?m.date.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
+  let corps="";
+  if(m.type=="image")corps='<img src="'+m.media+'">';
+  else if(m.type=="video")corps='<video controls src="'+m.media+'"></video>';
+  else if(m.type=="audio")corps='<audio controls src="'+m.media+'"></audio>';
+  else if(m.type=="document")corps='<br><a href="'+m.media+'" download="'+m.texte+'">📄 Télécharger</a>';
+  div.innerHTML="<b></b><br><span></span>"+corps+"<small>"+h+"</small>";
+  const bn=div.querySelector("b");bn.textContent=m.nom;bn.onclick=()=>prive(m.nom);
+  div.querySelector("span").textContent=m.texte||"";
+  appuiLong(div,m);z.appendChild(div);
+ });
+ z.scrollTop=z.scrollHeight;
+}
+function poster(data){data.nom=moi;data.salon=salon;
+ data.date=firebase.firestore.FieldValue.serverTimestamp();
+ db.collection("messages").add(data).catch(e=>alert("Trop lourd ou erreur : "+e.message))}
+function envoyer(){const t=document.getElementById("texte"),v=t.value.trim();
+ if(!v)return;t.value="";ez.style.display="none";poster({texte:v,type:"texte"})}
+function envoyerFichier(inp){
+ const f=inp.files[0];if(!f)return;inp.value="";
+ if(f.type.startsWith("image/")){
+  const img=new Image();img.src=URL.createObjectURL(f);
+  img.onload=()=>{const c=document.createElement("canvas"),r=Math.min(1,800/img.width);
+   c.width=img.width*r;c.height=img.height*r;
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   poster({texte:"",type:"image",media:c.toDataURL("image/jpeg",.7)})};
+ }else{
+  if(f.size>700000)return alert("Vidéo trop lourde. Filme-la dans 🔥 Buzz.");
+  const r=new FileReader();r.onload=()=>poster({texte:"",type:"video",media:r.result});r.readAsDataURL(f);
+ }
+}
+function envoyerDocument(inp){
+ const f=inp.files[0];if(!f)return;inp.value="";
+ if(f.size>700000)return alert("Document trop lourd, moins de 700 Ko.");
+ const r=new FileReader();r.onload=()=>poster({texte:"📄 "+f.name,type:"document",media:r.result});r.readAsDataURL(f);
+}
+let rec=null,chunks=[],fluxVocal=null,timerVocal=null,secondes=0,annule=false,animOndes=null;
+async function vocal(){
+ try{
+  fluxVocal=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(fluxVocal);chunks=[];annule=false;secondes=0;
+  rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=finVocal;rec.start();
+  document.getElementById("barre").style.display="none";
+  document.getElementById("enreg").style.display="flex";
+  document.getElementById("tempsVocal").textContent="0:00";
+  document.getElementById("ondes").innerHTML="";
+  timerVocal=setInterval(()=>{secondes++;
+   document.getElementById("tempsVocal").textContent=Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0")},1000);
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(fluxVocal),ana=ctx.createAnalyser();
+  ana.fftSize=256;src.connect(ana);
+  const data=new Uint8Array(ana.frequencyBinCount);let cpt=0;
+  (function dessiner(){animOndes=requestAnimationFrame(dessiner);
+   if(++cpt%6)return;ana.getByteFrequencyData(data);
+   let moy=0;for(let i=0;i<data.length;i++)moy+=data[i];moy/=data.length;
+   const b=document.createElement("i");b.style.height=Math.max(5,Math.min(38,moy*.9))+"px";
+   const o=document.getElementById("ondes");o.appendChild(b);
+   while(o.children.length>45)o.removeChild(o.firstChild)})();
+ }catch(e){alert("Micro refusé : choisis Autoriser")}
+}
+function arreterVocal(){clearInterval(timerVocal);cancelAnimationFrame(animOndes);
+ document.getElementById("enreg").style.display="none";
+ document.getElementById("barre").style.display="flex";
+ if(rec&&rec.state=="recording")rec.stop()}
+function envoyerVocal(){annule=false;arreterVocal()}
+function annulerVocal(){annule=true;arreterVocal()}
+function finVocal(){
+ if(fluxVocal)fluxVocal.getTracks().forEach(t=>t.stop());
+ if(annule)return;
+ const blob=new Blob(chunks,{type:rec.mimeType});
+ if(blob.size>700000)return alert("Vocal trop long.");
+ const d=Math.floor(secondes/60)+":"+String(secondes%60).padStart(2,"0");
+ const r=new FileReader();r.onload=()=>poster({texte:"🎤 Vocal "+d,type:"audio",media:r.result});r.readAsDataURL(blob);
+}
+let fluxBuzz=null,recBuzz=null,chunksBuzz=[],timerBuzz=null;
+async function creerBuzz(){
+ try{
+  fluxBuzz=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:480,height:854},audio:true});
+  document.getElementById("videoBuzz").srcObject=fluxBuzz;
+  document.getElementById("cameraBuzz").style.display="flex";
+  document.getElementById("btnFilmer").textContent="⏺️";
+  document.getElementById("buzzInfo").textContent="🔥 Filme ta vidéo Buzz, 15 secondes maximum";
+ }catch(e){alert("Caméra refusée : choisis Autoriser")}
+}
+function fermerBuzz(){clearTimeout(timerBuzz);
+ if(recBuzz&&recBuzz.state=="recording")recBuzz.stop();
+ if(fluxBuzz)fluxBuzz.getTracks().forEach(t=>t.stop());
+ document.getElementById("cameraBuzz").style.display="none"}
+function filmerBuzz(){
+ if(recBuzz&&recBuzz.state=="recording"){clearTimeout(timerBuzz);recBuzz.stop();return}
+ chunksBuzz=[];
+ recBuzz=new MediaRecorder(fluxBuzz,{videoBitsPerSecond:250000,audioBitsPerSecond:32000});
+ recBuzz.ondataavailable=e=>chunksBuzz.push(e.data);
+ recBuzz.onstop=()=>{
+  const blob=new Blob(chunksBuzz,{type:recBuzz.mimeType});fermerBuzz();
+  if(blob.size>850000)return alert("Vidéo trop lourde, filme plus court.");
+  const titre=prompt("Titre de ta vidéo Buzz ?","🔥 Mon Buzz sur Gsia-Chat")||"🔥 Gsia-Chat Buzz";
+  const r=new FileReader();
+  r.onload=()=>{salon="buzz";poster({texte:titre,type:"video",media:r.result});afficher()};
+  r.readAsDataURL(blob);
+ };
+ recBuzz.start();document.getElementById("btnFilmer").textContent="⏹️";
+ document.getElementById("buzzInfo").textContent="🔴 Ça filme... reclique ⏹️ pour publier";
+ timerBuzz=setTimeout(()=>{if(recB
