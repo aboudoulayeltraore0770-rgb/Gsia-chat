@@ -508,4 +508,24 @@ if(gsiaZone){
     const el=e.target.closest("#msgs>*"); if(el){e.preventDefault();gsiaMenu(el);}
   });
 }
+// ===== GSIA-CHAT V5 RETOURS A LA LIGNE =====
+const gsiaStyle=document.createElement("style");
+gsiaStyle.textContent="#msgs>*{white-space:pre-wrap;word-break:break-word;line-height:1.45}";
+document.head.appendChild(gsiaStyle);
+function gsiaMultiligne(){
+  const inp=[...document.querySelectorAll("input[type=text]")]
+    .find(e=>/message|écris|ecris/i.test(e.placeholder||""));
+  if(!inp||inp.dataset.gsiaV5)return;
+  const ta=document.createElement("textarea");
+  ta.id=inp.id; ta.className=inp.className; ta.placeholder=inp.placeholder;
+  ta.rows=1; ta.dataset.gsiaV5=1;
+  ta.style.cssText=inp.style.cssText+";resize:none;max-height:110px;overflow-y:auto;font-family:inherit";
+  inp.replaceWith(ta);
+  ta.addEventListener("input",()=>{
+    ta.style.height="auto";
+    ta.style.height=Math.min(ta.scrollHeight,110)+"px";
+  });
+}
+gsiaMultiligne();
+new MutationObserver(gsiaMultiligne).observe(document.body,{childList:true,subtree:true});
 </script></body></html>
