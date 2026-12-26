@@ -928,30 +928,6 @@ function gsiaParametres(){
 const gsiaT=localStorage.getItem("gsiaTaille");
 if(gsiaT){const m=document.getElementById("msgs");if(m)m.style.fontSize=gsiaT+"px";}
 if(localStorage.getItem("gsiaSombre")==="1")document.body.style.filter="brightness(.82)";
-// ===== GSIA-CHAT V13 BARRES UNIQUEMENT DANS LE CHAT =====
-function gsiaElementsInterieur(){
-  const els=[];
-  // Barre du bas
-  const disc=[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Discussions"));
-  if(disc&&disc.parentElement)els.push(disc.parentElement);
-  // Barre Favoris / Lus / Non lus / Inbox
-  const fav=[...document.querySelectorAll("button")].find(b=>b.textContent.includes("Favoris"));
-  if(fav&&fav.parentElement)els.push(fav.parentElement);
-  // Les 3 points
-  const pts=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="⋮");
-  if(pts)els.push(pts);
-  return els;
-}
-function gsiaVerifierEcran(){
-  const msgs=document.getElementById("msgs");
-  const dedans=msgs&&msgs.offsetParent!==null&&msgs.getBoundingClientRect().height>50;
-  gsiaElementsInterieur().forEach(el=>{
-    el.style.display=dedans?(el.children.length>3?"flex":"block"):"none";
-  });
-  document.body.style.paddingBottom=dedans?"52px":"0";
-}
-setInterval(gsiaVerifierEcran,400);
-gsiaVerifierEcran();
 // ===== GSIA-CHAT V15 ICONES BLEUES SANS ROND + ACCUEIL PROPRE =====
 // 1. Trouver et cacher l'ancien gros rond vidéo jaune
 let gsiaAncienVideo=null;
@@ -992,4 +968,23 @@ setInterval(()=>{
   if(fav&&fav.parentElement&&!dehors)fav.parentElement.style.display="flex";
   document.body.style.paddingBottom=dehors?"0":"52px";
 },350);
+// ===== GSIA-CHAT V16 FINALE ICONES =====
+// 1. Cacher le gros rond jaune vidéo, quel que soit son code
+let gsiaVideo16=null;
+document.querySelectorAll("button,div,a,span").forEach(el=>{
+  const r=el.getBoundingClientRect();
+  const fond=getComputedStyle(el).backgroundColor;
+  if(r.top<100&&r.left>window.innerWidth-110&&r.width>=44&&r.width<=100&&r.height>=44
+     &&/rgb\(2[0-9][0-9],\s*(1[7-9][0-9]|2[0-9][0-9]),/.test(fond)){
+    gsiaVideo16=el; el.style.display="none";
+  }
+});
+// Le dessin bleu vidéo clique l'ancien bouton
+if(gsiaBtnVideo15)gsiaBtnVideo15.onclick=()=>{if(gsiaVideo16)gsiaVideo16.click();};
+// 2. Enlever le texte qui déborde "en haut appel vidéo"
+document.querySelectorAll("div,p,span").forEach(el=>{
+  if(el.children.length===0&&el.textContent.includes("appel vidéo")&&el.textContent.includes("Connecté")){
+    el.textContent=el.textContent.replace(/📹.*appel vidéo/,"").trim();
+  }
+});
 </script></body></html>
