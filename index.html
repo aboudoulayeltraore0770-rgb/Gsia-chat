@@ -376,4 +376,49 @@ function raccrocher(prevenir=true){
  document.getElementById("appel").style.display="none";appelId=null;appelEntrant=null;
 }
 dessinerSalons();
+// ===== GSIA-CHAT V2 NOTIFICATIONS =====
+let gsiaNonLus=0,gsiaAudio=null,gsiaPret=false;
+const gsiaTitre=document.title;
+const gsiaBtn=document.createElement("button");
+gsiaBtn.textContent="🔔 Activer les notifications";
+gsiaBtn.style.cssText="position:fixed;bottom:85px;right:12px;z-index:9999;background:linear-gradient(135deg,#d4af37,#f5d76e);color:#0b3d27;border:none;border-radius:30px;padding:10px 14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35)";
+document.body.appendChild(gsiaBtn);
+gsiaBtn.onclick=async()=>{
+  try{gsiaAudio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  if("Notification" in window){await Notification.requestPermission();}
+  gsiaBtn.textContent="🔔 Notifications activées";
+  setTimeout(()=>gsiaBtn.remove(),2500);
+  gsiaDing();
+};
+function gsiaDing(){
+  try{
+    if(!gsiaAudio)gsiaAudio=new (window.AudioContext||window.webkitAudioContext)();
+    const o=gsiaAudio.createOscillator(),g=gsiaAudio.createGain();
+    o.connect(g);g.connect(gsiaAudio.destination);
+    o.frequency.value=880;g.gain.value=0.15;
+    o.start();g.gain.exponentialRampToValueAtTime(0.001,gsiaAudio.currentTime+0.5);
+    o.stop(gsiaAudio.currentTime+0.5);
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate(120);
+}
+function gsiaReset(){gsiaNonLus=0;document.title=gsiaTitre;}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)gsiaReset();});
+document.addEventListener("click",()=>{if(!document.hidden)gsiaReset();});
+setTimeout(()=>{gsiaPret=true;},4000);
+const gsiaObs=new MutationObserver(muts=>{
+  if(!gsiaPret)return;
+  let nouveau=false;
+  muts.forEach(m=>{if(m.addedNodes.length)nouveau=true;});
+  if(!nouveau)return;
+  gsiaDing();
+  if(document.hidden){
+    gsiaNonLus++;
+    document.title="("+gsiaNonLus+") "+gsiaTitre;
+    if("Notification" in window&&Notification.permission==="granted"){
+      new Notification("💬 Gsia-Chat",{body:"Nouveau message reçu",icon:"icon.png"});
+    }
+  }
+});
+const gsiaCible=document.getElementById("msgs");
+if(gsiaCible)gsiaObs.observe(gsiaCible,{childList:true});
 </script></body></html>
