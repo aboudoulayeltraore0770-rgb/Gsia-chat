@@ -746,4 +746,41 @@ function gsiaOnglet(nom){
     });
   }
 }
+// ===== GSIA-CHAT V10 EPINGLE COMPLETE + DISCUSSION LARGE =====
+// 1. Élargir la zone de discussion
+const gsiaStyle10=document.createElement("style");
+gsiaStyle10.textContent=
+"#msgs{margin-bottom:0!important;padding:8px!important}"
++"#msgs>*{max-width:94%!important}"
++"body{padding-bottom:52px!important}";
+document.head.appendChild(gsiaStyle10);
+// 2. Ajouter les tuiles dans le menu de l'épingle
+function gsiaTuilesEpingle(){
+  const galerie=[...document.querySelectorAll("*")].find(e=>e.children.length===0&&e.textContent.trim()==="Galerie");
+  if(!galerie)return;
+  let boite=galerie;
+  for(let i=0;i<5;i++){boite=boite.parentElement;if(!boite)return;
+    if(boite.textContent.includes("Caméra")&&boite.textContent.includes("Document"))break;}
+  if(boite.dataset.gsiaV10)return; boite.dataset.gsiaV10=1;
+  const rangee=document.createElement("div");
+  rangee.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 6px 4px;text-align:center";
+  [["🎵","Musique",()=>{const t=prompt("🎵 Musique\n\nTitre et artiste ?");if(t)gsiaEnvoyerTexte("🎵 MUSIQUE : "+t);}],
+   ["💌","Invitation IA",()=>gsiaCarteIA("invitation")],
+   ["🎊","Vœux IA",()=>gsiaCarteIA("voeux")],
+   ["🏥","Santé IA",()=>gsiaCarteIA("sante")],
+   ["🎬","Vidéo",()=>{const t=prompt("🎬 Vidéo\n\nColle le lien ou écris le titre :");if(t)gsiaEnvoyerTexte("🎬 VIDÉO : "+t);}],
+   ["📅","Événement",()=>{const t=prompt("📅 Événement\n\nQuoi, quand, où ?");if(t)gsiaEnvoyerTexte("📅 ÉVÉNEMENT : "+t);}],
+   ["🌸","Stickers",()=>{gsiaPluieFleurs();gsiaEnvoyerTexte("💐🌸🌸🌸");}],
+   ["⭐","Favori",()=>gsiaEnvoyerTexte("⭐ Message favori")]
+  ].forEach(([ic,nom,act])=>{
+    const d=document.createElement("div");
+    d.innerHTML="<div style='background:#fff8e1;border:2px solid #d4af37;border-radius:18px;padding:14px 0;font-size:32px'>"+ic+"</div><small style='font-size:12px'>"+nom+"</small>";
+    d.style.cursor="pointer";
+    d.onclick=()=>{act();};
+    rangee.appendChild(d);
+  });
+  boite.appendChild(rangee);
+}
+new MutationObserver(gsiaTuilesEpingle).observe(document.body,{childList:true,subtree:true});
+gsiaTuilesEpingle();
 </script></body></html>
