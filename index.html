@@ -672,4 +672,78 @@ function gsiaAvatar(){
   a.src=photo;
 }
 gsiaAvatar();
+// ===== GSIA-CHAT V8 INTERFACE PROPRE =====
+// 1. Enlever les boutons flottants qui cachent les salons
+document.querySelectorAll("button").forEach(b=>{
+  if(/Inbox|Membres|Profil|Stickers|Activer les notifications/.test(b.textContent))b.style.display="none";
+});
+const av7=document.getElementById("gsiaAvatar7"); if(av7)av7.style.display="none";
+// 2. Barre du haut : Favoris / Lus / Non lus / Inbox
+const gsiaFiltres=document.createElement("div");
+gsiaFiltres.style.cssText="display:flex;gap:8px;padding:7px 10px;background:#0b3d27;overflow-x:auto";
+["⭐ Favoris","✅ Lus","🔴 Non lus","📥 Inbox","👥 Membres","📷 Profil"].forEach(t=>{
+  const b=document.createElement("button"); b.textContent=t;
+  b.style.cssText="flex:none;background:#14532d;color:#fff;border:1px solid #d4af37;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:bold";
+  b.onclick=()=>{
+    if(t.includes("Inbox"))gsiaAction7("inbox");
+    else if(t.includes("Membres"))gsiaAction7("membres");
+    else if(t.includes("Profil"))gsiaAction7("profil");
+    else gsiaPanneau(t,"<p style='text-align:center;padding:14px'>Aucune discussion ici pour le moment.<br>Les messages que tu marques apparaîtront ici.</p>");
+  };
+  gsiaFiltres.appendChild(b);
+});
+const gsiaMsgs8=document.getElementById("msgs");
+if(gsiaMsgs8)gsiaMsgs8.parentNode.insertBefore(gsiaFiltres,gsiaMsgs8);
+// 3. Barre du bas : Discussions / Actualité / Statut / Groupe / Événement
+const gsiaNav=document.createElement("div");
+gsiaNav.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:9997;background:#0b3d27;border-top:2px solid #d4af37;display:flex";
+[["💬","Discussions"],["📰","Actualité"],["⭕","Statut"],["👥","Groupe"],["📅","Événement"]].forEach(([ic,nom])=>{
+  const b=document.createElement("button");
+  b.innerHTML=ic+"<br><small>"+nom+"</small>";
+  b.style.cssText="flex:1;background:none;border:none;color:#f5d76e;padding:8px 0 6px;font-size:19px;line-height:1.15";
+  b.onclick=()=>gsiaOnglet(nom);
+  gsiaNav.appendChild(b);
+});
+document.body.appendChild(gsiaNav);
+document.body.style.paddingBottom="58px";
+if(gsiaMsgs8)gsiaMsgs8.style.marginBottom="58px";
+function gsiaEnvoyerTexte(txt){
+  const inp=[...document.querySelectorAll("textarea,input[type=text]")].filter(e=>e.offsetParent!==null).pop();
+  if(inp){inp.value=txt;inp.dispatchEvent(new Event("input",{bubbles:true}));}
+  const btn=[...document.querySelectorAll("button")].find(b=>/envoyer|➤|▶/i.test(b.textContent));
+  if(btn)setTimeout(()=>btn.click(),150);
+}
+function gsiaOnglet(nom){
+  if(nom==="Discussions")gsiaAction7("inbox");
+  if(nom==="Groupe"){
+    const salons=[...document.querySelectorAll("button")].filter(b=>/Général|Enseignants|Buzz|Particuliers|Entrepreneurs|Influenceurs/i.test(b.textContent));
+    const p=gsiaPanneau("👥 Mes groupes et salons",
+      salons.map(b=>"<div class='gsiaSalon' style='padding:13px 6px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer'>"+b.textContent.trim()+"</div>").join(""));
+    p.querySelectorAll(".gsiaSalon").forEach((d,i)=>d.onclick=()=>{p.remove();salons[i].click();});
+  }
+  if(nom==="Actualité")gsiaPanneau("📰 Actualité GSIA",
+    "<p><b>🎉 Gsia-Chat est lancé !</b></p><p>💬 Discussions, vocaux, Buzz, appel vidéo, réactions animées 🌸</p><p>📅 Bientôt : Événements, Santé, Musique, cartes d'invitation et de vœux.</p><p><i>Avec Génie Savant d'IA, on s'en sort toujours gagnant</i></p>");
+  if(nom==="Statut"){
+    const st=localStorage.getItem("gsiaStatut")||"";
+    const p=gsiaPanneau("⭕ Mon statut",
+      (st?"<p style='background:#fff8e1;border-radius:12px;padding:12px'>"+st+"</p>":"")
+      +"<input id='gsiaStIn' placeholder='Écris ton statut du jour...' style='width:100%;padding:12px;border-radius:12px;border:1px solid #ccc;box-sizing:border-box'>"
+      +"<button id='gsiaStBtn' style='width:100%;margin-top:10px;background:#0b3d27;color:#f5d76e;border:none;border-radius:12px;padding:13px;font-weight:bold'>Publier mon statut</button>");
+    p.querySelector("#gsiaStBtn").onclick=()=>{
+      const v=p.querySelector("#gsiaStIn").value.trim(); if(!v)return;
+      localStorage.setItem("gsiaStatut",v); p.remove();
+      gsiaEnvoyerTexte("⭕ Statut : "+v);
+    };
+  }
+  if(nom==="Événement"){
+    const cats=[["🎵","Musique"],["💌","Carte d'invitation"],["🎊","Carte de vœux"],["🏥","Santé"],["🎬","Vidéos"],["📅","Événements"]];
+    const p=gsiaPanneau("📅 Événements et services",
+      cats.map(([ic,c])=>"<div class='gsiaCat' data-c='"+ic+" "+c+"' style='padding:13px 6px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer'>"+ic+" <b>"+c+"</b><br><small style='color:#888'>Clique pour publier dans ce salon</small></div>").join(""));
+    p.querySelectorAll(".gsiaCat").forEach(d=>d.onclick=()=>{
+      p.remove();
+      const txt=prompt(d.dataset.c+"\n\nÉcris ton annonce :");
+      if(txt)gsiaEnvoyerTexte("["+d.dataset.c+"] "+txt);
+    });
+  }
+}
 </script></body></html>
