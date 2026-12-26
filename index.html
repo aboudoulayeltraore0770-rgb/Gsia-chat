@@ -1,23 +1,28 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gsia-Chat - GSIASTUDIO</title>
+<title>Gsia-Chat V2 - GSIASTUDIO</title>
 <meta name="theme-color" content="#063d24">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#062e1c;color:#fff;height:100dvh;display:flex;flex-direction:column}
-header{background:linear-gradient(90deg,#063d24,#0a6b3c);padding:12px;text-align:center;border-bottom:3px solid gold}
-header b{color:gold;font-size:24px}header small{display:block}
+header{background:linear-gradient(90deg,#063d24,#0a6b3c);padding:10px;text-align:center;border-bottom:3px solid gold}
+header b{color:gold;font-size:23px}header small{display:block}
 #salons{display:flex;gap:6px;padding:8px;overflow-x:auto;background:#042416}
 #salons button{white-space:nowrap;border:1px solid gold;background:#063d24;color:#fff;padding:8px 12px;border-radius:20px}
 #salons button.on{background:gold;color:#063d24;font-weight:bold}
 #msgs{flex:1;overflow-y:auto;padding:12px;background:#0b3d27}
-.m{background:#fff;color:#111;padding:9px 12px;border-radius:14px;margin:7px 0;max-width:82%;width:fit-content}
-.m.me{background:#ffe98a;margin-left:auto}.m b{color:#0a6b3c;font-size:13px}.m small{display:block;color:#666;font-size:11px;text-align:right}
-#barre{display:flex;gap:6px;padding:9px;background:#042416}
-#texte{flex:1;padding:13px;border-radius:25px;border:0;font-size:16px}
-#envoyer{background:gold;border:0;border-radius:50%;width:50px;font-size:22px}
+.m{background:#fff;color:#111;padding:9px 12px;border-radius:14px;margin:7px 0;max-width:84%;width:fit-content;word-break:break-word}
+.m.me{background:#ffe98a;margin-left:auto}.m b{color:#0a6b3c;font-size:13px;cursor:pointer}
+.m small{display:block;color:#666;font-size:11px;text-align:right}
+.m img,.m video{max-width:100%;border-radius:10px;margin-top:5px}.m audio{width:220px}
+#emojis{display:none;flex-wrap:wrap;gap:2px;padding:8px;background:#fff;font-size:26px;max-height:150px;overflow-y:auto}
+#emojis span{cursor:pointer;padding:3px}
+#barre{display:flex;gap:5px;padding:8px;background:#042416;align-items:center}
+#texte{flex:1;padding:12px;border-radius:25px;border:0;font-size:16px;min-width:0}
+.rond{background:#0a6b3c;color:#fff;border:0;border-radius:50%;width:45px;height:45px;font-size:20px;flex:none}
+#envoyer{background:gold;color:#000}
 #login{position:fixed;inset:0;background:#063d24;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:9}
 #login h1{color:gold}#pseudo{width:100%;max-width:340px;padding:15px;border-radius:25px;border:0;font-size:17px;text-align:center}
 #entrer{margin-top:14px;background:gold;border:0;padding:15px 35px;border-radius:25px;font-weight:bold;font-size:17px}
@@ -31,12 +36,17 @@ header b{color:gold;font-size:24px}header small{display:block}
 <p><small>Par BAH ARIZIKI Aboudoulaye<br>WhatsApp : 92 81 75 93 / 98 22 14 95</small></p>
 </div>
 
-<header><b>💬 Gsia-Chat</b><small id="qui">GSIASTUDIO</small></header>
+<header><b>💬 Gsia-Chat V2</b><small id="qui">GSIASTUDIO</small></header>
 <div id="salons"></div>
 <div id="msgs"></div>
+<div id="emojis"></div>
 <div id="barre">
+<button class="rond" onclick="toggleEmojis()">😀</button>
+<button class="rond" onclick="document.getElementById('fichier').click()">📎</button>
+<input type="file" id="fichier" accept="image/*,video/*" hidden onchange="envoyerFichier(this)">
 <input id="texte" placeholder="Écris ton message..." onkeydown="if(event.key=='Enter')envoyer()">
-<button id="envoyer" onclick="envoyer()">➤</button>
+<button class="rond" id="micro" onclick="vocal()">🎤</button>
+<button class="rond" id="envoyer" onclick="envoyer()">➤</button>
 </div>
 
 <script>
@@ -49,15 +59,18 @@ messagingSenderId:"713926191858",
 appId:"1:713926191858:web:565b0260f32d6e8d2ebe6b"
 });
 const db=firebase.firestore();
-let moi=localStorage.getItem("gsia_pseudo")||"";
-let salon="general";
+let moi=localStorage.getItem("gsia_pseudo")||"", salon="general", TOUS=[];
 const SALONS=[["general","🌍 Général"],["enseignants","🎓 Enseignants APC"],["entrepreneurs","💼 Entrepreneurs"],["influenceurs","⭐ Influenceurs & Influenceuses"],["particuliers","👥 Particuliers"],["ia-business","🤖 IA & Business"],["couple","❤️ Le Couple Apaisé"]];
 const box=document.getElementById("salons");
 SALONS.forEach(s=>{
  let b=document.createElement("button");b.textContent=s[1];b.id="b-"+s[0];
  b.onclick=()=>{salon=s[0];afficher()};box.appendChild(b);
 });
-let TOUS=[];
+const EM="😀😂🤣😍🥰😘😎🤩🥳😇🙏👏👍👎❤️💛💚🔥⭐🎉🎓💼📚🤖💡💰📱✅❌⚠️👋🤝💪😢😭😡🤔😴🌍🇹🇬";
+const ez=document.getElementById("emojis");
+[...EM].forEach(e=>{let s=document.createElement("span");s.textContent=e;
+ s.onclick=()=>{document.getElementById("texte").value+=e;document.getElementById("texte").focus()};ez.appendChild(s)});
+function toggleEmojis(){ez.style.display=ez.style.display=="flex"?"none":"flex"}
 db.collection("messages").orderBy("date","asc").limitToLast(300).onSnapshot(snap=>{
  TOUS=[];snap.forEach(d=>TOUS.push(d.data()));afficher();
 },e=>alert("Erreur : "+e.message));
@@ -67,28 +80,78 @@ function entrer(){
  if(!moi)return alert("Écris ton nom d'abord");
  localStorage.setItem("gsia_pseudo",moi);
  document.getElementById("login").style.display="none";
- document.getElementById("qui").textContent="Connecté : "+moi;
+ document.getElementById("qui").textContent="Connecté : "+moi+" · clique un nom pour le privé 🔒";
  afficher();
 }
-function afficher(){
+function prive(autre){
+ if(autre==moi)return;
+ salon="prive:"+[moi,autre].sort().join("|");
  document.querySelectorAll("#salons button").forEach(b=>b.classList.remove("on"));
- document.getElementById("b-"+salon).classList.add("on");
+ afficher();alert("🔒 Discussion privée avec "+autre);
+}
+function afficher(){
+ SALONS.forEach(s=>document.getElementById("b-"+s[0]).classList.toggle("on",s[0]==salon));
  const z=document.getElementById("msgs");z.innerHTML="";
+ if(salon.startsWith("prive:")){
+  let d=document.createElement("div");d.style.textAlign="center";
+  d.innerHTML="🔒 Privé avec <b></b>";d.querySelector("b").textContent=salon.replace("prive:","").replace(moi,"").replace("|","");
+  z.appendChild(d);
+ }
  TOUS.filter(m=>m.salon==salon).forEach(m=>{
   const div=document.createElement("div");
   div.className="m"+(m.nom==moi?" me":"");
   const h=m.date?m.date.toDate().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-  div.innerHTML="<b></b><br><span></span><small>"+h+"</small>";
-  div.querySelector("b").textContent=m.nom;
-  div.querySelector("span").textContent=m.texte;
+  let corps="";
+  if(m.type=="image")corps='<img src="'+m.media+'">';
+  else if(m.type=="video")corps='<video controls src="'+m.media+'"></video>';
+  else if(m.type=="audio")corps='<audio controls src="'+m.media+'"></audio>';
+  div.innerHTML="<b></b><br><span></span>"+corps+"<small>"+h+"</small>";
+  const bn=div.querySelector("b");bn.textContent=m.nom;bn.onclick=()=>prive(m.nom);
+  div.querySelector("span").textContent=m.texte||"";
   z.appendChild(div);
  });
  z.scrollTop=z.scrollHeight;
 }
+function poster(data){
+ data.nom=moi;data.salon=salon;
+ data.date=firebase.firestore.FieldValue.serverTimestamp();
+ db.collection("messages").add(data).catch(e=>alert("Trop lourd ou erreur : "+e.message));
+}
 function envoyer(){
  const t=document.getElementById("texte"),v=t.value.trim();
- if(!v)return;t.value="";
- db.collection("messages").add({nom:moi,texte:v,salon:salon,
- date:firebase.firestore.FieldValue.serverTimestamp()});
+ if(!v)return;t.value="";ez.style.display="none";
+ poster({texte:v,type:"texte"});
+}
+function envoyerFichier(inp){
+ const f=inp.files[0];if(!f)return;inp.value="";
+ if(f.type.startsWith("image/")){
+  const img=new Image();img.src=URL.createObjectURL(f);
+  img.onload=()=>{
+   const c=document.createElement("canvas"),r=Math.min(1,800/img.width);
+   c.width=img.width*r;c.height=img.height*r;
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   poster({texte:"",type:"image",media:c.toDataURL("image/jpeg",.7)});
+  };
+ }else{
+  if(f.size>700000)return alert("Vidéo trop lourde. Maximum petite vidéo de moins de 700 Ko pour le gratuit.");
+  const r=new FileReader();r.onload=()=>poster({texte:"",type:"video",media:r.result});r.readAsDataURL(f);
+ }
+}
+let rec=null,chunks=[];
+async function vocal(){
+ const btn=document.getElementById("micro");
+ if(rec&&rec.state=="recording"){rec.stop();btn.textContent="🎤";return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  rec=new MediaRecorder(stream);chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   const blob=new Blob(chunks,{type:rec.mimeType});
+   if(blob.size>700000)return alert("Vocal trop long, fais plus court.");
+   const r=new FileReader();r.onload=()=>poster({texte:"🎤 Vocal",type:"audio",media:r.result});r.readAsDataURL(blob);
+  };
+  rec.start();btn.textContent="⏹️";alert("🎤 Ça enregistre... reclique ⏹️ pour envoyer");
+ }catch(e){alert("Micro refusé : autorise le micro dans Chrome")}
 }
 </script></body></html>
