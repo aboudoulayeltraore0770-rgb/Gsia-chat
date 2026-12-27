@@ -1241,4 +1241,70 @@ setInterval(()=>{
     cible.style.textAlign="center";
   }
 },600);
+// ===== GSIA-CHAT V27 VERBES + SOUS-TITRE =====
+const gsiaIA_V24=gsiaReponseIA;
+gsiaReponseIA=function(q){
+  const s=q.toLowerCase();
+  if(/aller/.test(s))return "Présent de ALLER : je vais, tu vas, il va, nous allons, vous allez, ils vont. 🚶";
+  if(/faire/.test(s))return "Présent de FAIRE : je fais, tu fais, il fait, nous faisons, vous faites, ils font. 🛠️";
+  if(/dire/.test(s))return "Présent de DIRE : je dis, tu dis, il dit, nous disons, vous dites, ils disent. 🗣️";
+  if(/venir/.test(s))return "Présent de VENIR : je viens, tu viens, il vient, nous venons, vous venez, ils viennent. 👋";
+  if(/manger/.test(s))return "Présent de MANGER : je mange, tu manges, il mange, nous mangeons, vous mangez, ils mangent. 🍽️";
+  if(/parler/.test(s))return "Présent de PARLER : je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent. 💬";
+  return gsiaIA_V24(q);
+};
+setInterval(()=>{
+  let cible=null;
+  document.querySelectorAll("div,p,span").forEach(el=>{
+    const t=el.textContent.trim();
+    if(t.startsWith("Connecté")&&t.length<90){
+      if(!cible||t.length<cible.textContent.trim().length)cible=el;
+    }
+  });
+  if(cible&&cible.textContent.includes("appel vidéo")){
+    cible.textContent=cible.textContent.split("•")[0].trim();
+    cible.style.whiteSpace="nowrap";cible.style.fontSize="13px";cible.style.textAlign="center";
+  }
+},600);
+// ===== GSIA-CHAT V28 TRADUCTION FR EN EWE =====
+const gsiaTrad=[
+["bonjour","Hello","Ŋdi na wò"],
+["bonsoir","Good evening","Fiẽ na wò"],
+["merci","Thank you","Akpe"],
+["merci beaucoup","Thank you very much","Akpe kaka"],
+["comment vas-tu","How are you?","Efɔ̃ nyuiea?"],
+["je vais bien","I am fine","Mefɔ̃ nyuie"],
+["au revoir","Goodbye","Hede nyuie"],
+["s'il te plaît","Please","Meɖe kuku"],
+["oui","Yes","Ɛ̃"],
+["non","No","Ao"],
+["je t'aime","I love you","Melɔ̃ wò"],
+["bienvenue","Welcome","Woezɔ"],
+["félicitations","Congratulations","Míekafu wò"],
+["bon anniversaire","Happy birthday","Ŋkeke nyui na wò"],
+["que dieu te bénisse","God bless you","Mawu nayra wò"],
+["bonne nuit","Good night","Dɔ̃ nyuie"],
+["à demain","See you tomorrow","Míakpɔ mía nɔewo etsɔ"],
+["combien ça coûte","How much is it?","Nenie wòle?"],
+["je ne comprends pas","I don't understand","Nyemese egɔme o"],
+["aide-moi","Help me","Kpe ɖe ŋunye"]
+];
+const gsiaBtnTrad=document.createElement("button");
+gsiaBtnTrad.textContent="🗣️";
+gsiaBtnTrad.title="Traduction";
+gsiaBtnTrad.style.cssText="position:fixed;bottom:212px;left:8px;z-index:99998;background:#fff8e1;border:2px solid #d4af37;border-radius:50%;width:36px;height:36px;font-size:16px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+gsiaBtnTrad.onclick=()=>{
+  const p=gsiaPanneau("🗣️ Traduction Français • English • Eʋe",
+    gsiaTrad.map(([fr],i)=>"<div class='gsiaTrad' data-i='"+i+"' style='padding:12px 6px;border-bottom:1px solid #eee;font-size:16px;cursor:pointer'>🇫🇷 "+fr+"</div>").join(""));
+  p.querySelectorAll(".gsiaTrad").forEach(d=>d.onclick=()=>{
+    const [fr,en,ew]=gsiaTrad[+d.dataset.i];
+    p.remove();
+    gsiaEnvoyerTexte("🗣️ Traduction 👉 🇫🇷 "+fr+" 👉 🇬🇧 "+en+" 👉 🇹🇬 "+ew);
+  });
+};
+document.body.appendChild(gsiaBtnTrad);
+setInterval(()=>{
+  const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
+  gsiaBtnTrad.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
+},350);
 </script></body></html>
