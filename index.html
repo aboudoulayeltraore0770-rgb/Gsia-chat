@@ -1307,4 +1307,41 @@ setInterval(()=>{
   const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
   gsiaBtnTrad.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
 },350);
+// ===== GSIA-CHAT V29 SOUS-TITRE DEFINITIF =====
+setInterval(()=>{
+  const marcheur=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let noeud;
+  while(noeud=marcheur.nextNode()){
+    if(noeud.nodeValue.includes("Connecté")&&noeud.nodeValue.includes("appel vidéo")){
+      noeud.nodeValue=noeud.nodeValue.split("•")[0].trim();
+      const parent=noeud.parentElement;
+      if(parent){parent.style.whiteSpace="nowrap";parent.style.fontSize="13px";parent.style.textAlign="center";}
+    }
+  }
+},600);
+// ===== GSIA-CHAT V30 VOCAL EN TEXTE =====
+const gsiaBtnVocal=document.createElement("button");
+gsiaBtnVocal.textContent="🎤";
+gsiaBtnVocal.title="Parler, Gsia écrit";
+gsiaBtnVocal.style.cssText="position:fixed;bottom:256px;left:8px;z-index:99998;background:#0b3d27;border:2px solid #d4af37;border-radius:50%;width:36px;height:36px;font-size:16px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+gsiaBtnVocal.onclick=()=>{
+  const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Reco){alert("Ton téléphone ne permet pas la dictée vocale dans le navigateur. Essaie avec Chrome.");return;}
+  const r=new Reco();
+  r.lang="fr-FR";r.interimResults=false;
+  gsiaBtnVocal.textContent="🔴";
+  r.onresult=e=>{
+    const texte=e.results[0][0].transcript;
+    gsiaBtnVocal.textContent="🎤";
+    gsiaEnvoyerTexte("🎤 "+texte);
+  };
+  r.onerror=()=>{gsiaBtnVocal.textContent="🎤";alert("Je n'ai rien entendu. Réessaie en parlant près du téléphone.");};
+  r.onend=()=>gsiaBtnVocal.textContent="🎤";
+  r.start();
+};
+document.body.appendChild(gsiaBtnVocal);
+setInterval(()=>{
+  const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
+  gsiaBtnVocal.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
+},350);
 </script></body></html>
