@@ -1121,4 +1121,38 @@ document.addEventListener("click",e=>{
     if(envoyer)envoyer.click();
   },350);
 },true);
+// ===== GSIA-CHAT V23 ENVOI PAR POSITION DU BOUTON JAUNE =====
+document.addEventListener("click",e=>{
+  if(e.target.id!=="gsiaEnvoyerDoua")return;
+  e.stopImmediatePropagation();e.preventDefault();
+  let texte="",el=e.target;
+  while(el&&el!==document.body){
+    if(el.innerText&&el.innerText.includes("Envoyer dans la discussion")&&el.innerText.length>60){texte=el.innerText;break;}
+    el=el.parentElement;
+  }
+  texte=texte.replace("📤 Envoyer dans la discussion","").replace(/✖|✕|×/g,"").replace(/\n{3,}/g,"\n\n").trim();
+  const champ=[...document.querySelectorAll("input,textarea")].find(c=>c.offsetParent!==null&&/Écris|message/i.test(c.placeholder||""));
+  if(!champ){alert("Champ d'écriture introuvable");return;}
+  const setter=Object.getOwnPropertyDescriptor(champ.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,"value").set;
+  setter.call(champ,texte);
+  champ.dispatchEvent(new Event("input",{bubbles:true}));
+  champ.dispatchEvent(new KeyboardEvent("keyup",{bubbles:true,key:"a"}));
+  champ.focus();
+  // Fermer les panneaux d'abord, pour dégager le bouton jaune
+  document.querySelectorAll("div").forEach(d=>{
+    if(getComputedStyle(d).position==="fixed"&&/Envoyer dans la discussion|Prières, invocations/.test(d.innerText||""))d.remove();
+  });
+  setTimeout(()=>{
+    // Le bouton jaune : en bas, à droite, rond de 35 à 75px
+    const candidats=[...document.querySelectorAll("button,div,span,a")].filter(b=>{
+      const r=b.getBoundingClientRect();
+      return r.top>window.innerHeight-230&&r.left>window.innerWidth*0.78
+        &&r.width>=35&&r.width<=80&&r.height>=35&&r.height<=80;
+    }).sort((a,b)=>a.getBoundingClientRect().width-b.getBoundingClientRect().width);
+    if(candidats.length)candidats[0].click();
+    else champ.dispatchEvent(new KeyboardEvent("keydown",{bubbles:true,key:"Enter",keyCode:13}));
+    const msgs=document.getElementById("msgs");
+    if(msgs)setTimeout(()=>msgs.scrollTop=msgs.scrollHeight,400);
+  },350);
+},true);
 </script></body></html>
