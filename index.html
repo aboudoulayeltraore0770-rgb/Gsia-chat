@@ -1344,4 +1344,116 @@ setInterval(()=>{
   const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
   gsiaBtnVocal.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
 },350);
+// ===== GSIA-CHAT V31 SOUS-TITRE LE BON POINT =====
+setInterval(()=>{
+  const marcheur=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  let noeud;
+  while(noeud=marcheur.nextNode()){
+    if(noeud.nodeValue.includes("Connecté")&&noeud.nodeValue.includes("appel vidéo")){
+      noeud.nodeValue=noeud.nodeValue.split(/[•·]/)[0].trim();
+      const parent=noeud.parentElement;
+      if(parent){parent.style.whiteSpace="nowrap";parent.style.fontSize="13px";parent.style.textAlign="center";}
+    }
+  }
+},600);
+// ===== GSIA-CHAT V32 QUIZ DE CLASSE =====
+const gsiaQuiz=[
+["Combien font 7 × 8 ?","54","56","64",1],
+["Quel est le pluriel de cheval ?","chevals","chevaux","chevales",1],
+["Quelle est la capitale du Togo ?","Kara","Sokodé","Lomé",2],
+["Combien de côtés a un triangle ?","3","4","5",0],
+["Quel verbe : « Nous ___ à l'école » ?","va","allons","allez",1],
+["Combien font 100 − 37 ?","63","67","73",0],
+["Quel animal pond des œufs ?","La chèvre","La poule","Le mouton",1],
+["Quelle est la moitié de 50 ?","20","25","30",1],
+["Comment écrit-on le son [f] dans « éléphant » ?","f","ph","ff",1],
+["Combien de minutes dans 2 heures ?","60","100","120",2],
+["Quel est le contraire de « grand » ?","petit","gros","long",0],
+["9 + 6 + 5 = ?","19","20","21",1]
+];
+const gsiaBtnQuiz=document.createElement("button");
+gsiaBtnQuiz.textContent="🎓";
+gsiaBtnQuiz.title="Quiz de classe";
+gsiaBtnQuiz.style.cssText="position:fixed;bottom:300px;left:8px;z-index:99998;background:#fff8e1;border:2px solid #d4af37;border-radius:50%;width:36px;height:36px;font-size:16px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+gsiaBtnQuiz.onclick=()=>{
+  const q=gsiaQuiz[Math.floor(Math.random()*gsiaQuiz.length)];
+  const p=gsiaPanneau("🎓 Quiz GSIASTUDIO",
+    "<p style='font-size:18px;font-weight:bold;text-align:center'>"+q[0]+"</p>"
+    +[1,2,3].map(i=>"<button class='gsiaChoix' data-i='"+i+"' style='width:100%;margin:6px 0;background:#0b3d27;color:#f5d76e;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:bold'>"+q[i]+"</button>").join(""));
+  p.querySelectorAll(".gsiaChoix").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,bon=i===q[4]+1;
+    p.remove();
+    gsiaEnvoyerTexte("🎓 Quiz 👉 "+q[0]+" 👉 Ma réponse : "+q[i]+" "+(bon?"✅ Bravo !":"❌ La bonne réponse : "+q[q[4]+1]));
+  });
+};
+document.body.appendChild(gsiaBtnQuiz);
+setInterval(()=>{
+  const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
+  gsiaBtnQuiz.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
+},350);
+// ===== GSIA-CHAT V33 VENDRE DANS LA DISCUSSION =====
+const gsiaBtnVendre=document.createElement("button");
+gsiaBtnVendre.textContent="🛒";
+gsiaBtnVendre.title="Vendre un produit";
+gsiaBtnVendre.style.cssText="position:fixed;bottom:344px;left:8px;z-index:99998;background:#0b3d27;border:2px solid #d4af37;border-radius:50%;width:36px;height:36px;font-size:16px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+gsiaBtnVendre.onclick=()=>{
+  const champStyle="width:100%;box-sizing:border-box;padding:12px;border:2px solid #d4af37;border-radius:12px;font-size:16px;margin-bottom:10px";
+  const p=gsiaPanneau("🛒 Vendre dans la discussion",
+    "<input id='gsiaProduit' placeholder='Produit : ex Tablette VORTEX 110GB' style='"+champStyle+"'>"
+    +"<input id='gsiaPrix' placeholder='Prix : ex 95 000 FCFA' style='"+champStyle+"'>"
+    +"<input id='gsiaDesc' placeholder='Description courte (facultatif)' style='"+champStyle+"'>"
+    +"<input id='gsiaTel' placeholder='Ton numéro WhatsApp' value='92 81 75 93' style='"+champStyle+"'>"
+    +"<button id='gsiaPublier' style='width:100%;background:#0b3d27;color:#f5d76e;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:bold'>📢 Publier l'annonce</button>");
+  p.querySelector("#gsiaPublier").onclick=()=>{
+    const produit=p.querySelector("#gsiaProduit").value.trim();
+    const prix=p.querySelector("#gsiaPrix").value.trim();
+    const desc=p.querySelector("#gsiaDesc").value.trim();
+    const tel=p.querySelector("#gsiaTel").value.trim();
+    if(!produit||!prix){alert("Écris au moins le produit et le prix.");return;}
+    const numero="228"+tel.replace(/\D/g,"").replace(/^228/,"");
+    p.remove();
+    gsiaEnvoyerTexte("🛒 À VENDRE 👉 "+produit+" 👉 💰 "+prix
+      +(desc?" 👉 "+desc:"")
+      +" 👉 📲 Commander : https://wa.me/"+numero+"?text="+encodeURIComponent("Bonjour, je veux : "+produit+" ("+prix+")"));
+  };
+};
+document.body.appendChild(gsiaBtnVendre);
+setInterval(()=>{
+  const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
+  gsiaBtnVendre.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
+},350);
+// ===== GSIA-CHAT V34 CONCOURS DANS LE GROUPE =====
+const gsiaBtnConcours=document.createElement("button");
+gsiaBtnConcours.textContent="🏆";
+gsiaBtnConcours.title="Concours";
+gsiaBtnConcours.style.cssText="position:fixed;bottom:388px;left:8px;z-index:99998;background:#fff8e1;border:2px solid #d4af37;border-radius:50%;width:36px;height:36px;font-size:16px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+gsiaBtnConcours.onclick=()=>{
+  const btnStyle="width:100%;margin:6px 0;background:#0b3d27;color:#f5d76e;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:bold";
+  const p=gsiaPanneau("🏆 Concours GSIASTUDIO",
+    "<button id='gsiaLancer' style='"+btnStyle+"'>🚀 Lancer une question concours</button>"
+    +"<button id='gsiaGagnant' style='"+btnStyle+"'>🥇 Annoncer le gagnant</button>"
+    +"<button id='gsiaTirage' style='"+btnStyle+"'>🎲 Tirage au sort (1 à 100)</button>");
+  p.querySelector("#gsiaLancer").onclick=()=>{
+    const q=gsiaQuiz[Math.floor(Math.random()*gsiaQuiz.length)];
+    p.remove();
+    gsiaEnvoyerTexte("🏆 CONCOURS GSIASTUDIO 👉 "+q[0]
+      +" 👉 Choix : "+q[1]+" / "+q[2]+" / "+q[3]
+      +" 👉 Le premier qui répond juste gagne ! 🎁");
+  };
+  p.querySelector("#gsiaGagnant").onclick=()=>{
+    const nom=prompt("Nom du gagnant :");
+    if(!nom)return;
+    p.remove();
+    gsiaEnvoyerTexte("🥇🏆 FÉLICITATIONS "+nom.toUpperCase()+" ! 👉 Tu as gagné le concours GSIASTUDIO 🎉👏 Avec Génie Savant d'IA, on s'en sort toujours gagnant !");
+  };
+  p.querySelector("#gsiaTirage").onclick=()=>{
+    p.remove();
+    gsiaEnvoyerTexte("🎲 TIRAGE AU SORT GSIASTUDIO 👉 Le numéro gagnant est : "+(Math.floor(Math.random()*100)+1)+" 🏆");
+  };
+};
+document.body.appendChild(gsiaBtnConcours);
+setInterval(()=>{
+  const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
+  gsiaBtnConcours.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
+},350);
 </script></body></html>
