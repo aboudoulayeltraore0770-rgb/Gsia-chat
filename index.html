@@ -1155,4 +1155,70 @@ document.addEventListener("click",e=>{
     if(msgs)setTimeout(()=>msgs.scrollTop=msgs.scrollHeight,400);
   },350);
 },true);
+// ===== GSIA-CHAT V24 ASSISTANT IA @GSIA =====
+function gsiaEnvoyerTexte(texte){
+  const champ=[...document.querySelectorAll("input,textarea")].find(c=>c.offsetParent!==null&&/Écris|message/i.test(c.placeholder||""));
+  if(!champ)return;
+  const setter=Object.getOwnPropertyDescriptor(champ.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,"value").set;
+  setter.call(champ,texte);
+  champ.dispatchEvent(new Event("input",{bubbles:true}));
+  setTimeout(()=>{
+    const c=[...document.querySelectorAll("button,div,span,a")].filter(b=>{
+      const r=b.getBoundingClientRect();
+      return r.top>window.innerHeight-230&&r.left>window.innerWidth*0.78&&r.width>=35&&r.width<=80&&r.height>=35&&r.height<=80;
+    }).sort((a,b)=>a.getBoundingClientRect().width-b.getBoundingClientRect().width);
+    if(c.length)c[0].click();
+  },300);
+}
+function gsiaReponseIA(q){
+  const s=q.toLowerCase();
+  if(/fraction/.test(s))return "Une fraction, c'est une part d'un tout coupé en parts égales. Exemple : 1/2, c'est 1 part sur 2. Le nombre du bas (dénominateur) dit en combien on coupe, celui du haut (numérateur) dit combien on prend. 🍕";
+  if(/multiplication|table de/.test(s)){const m=s.match(/table de (\d+)/);if(m){const n=+m[1];return "Table de "+n+" : "+[1,2,3,4,5,6,7,8,9,10].map(i=>n+"×"+i+"="+(n*i)).join(", ")+".";}return "La multiplication, c'est une addition répétée : 4×3, c'est 3+3+3+3 = 12. Demande-moi « table de 7 » par exemple !";}
+  if(/conjug|être|avoir/.test(s))return "Présent de ÊTRE : je suis, tu es, il est, nous sommes, vous êtes, ils sont.\nPrésent de AVOIR : j'ai, tu as, il a, nous avons, vous avez, ils ont. 📚";
+  if(/bonjour|salut|bonsoir/.test(s))return "Bonjour et bienvenue sur Gsia-Chat ! 🇹🇬 Je suis Gsia, l'assistant de GSIASTUDIO. Pose-moi une question d'école, de calcul ou de français.";
+  if(/qui es|ton nom|gsia/.test(s))return "Je suis Gsia 🤖, l'assistant intelligent de GSIASTUDIO, créé au Togo. Avec Génie Savant d'IA, on s'en sort toujours gagnant !";
+  if(/prix|combien|formation/.test(s))return "Pour les formations GSIASTUDIO (IA, Canva, CapCut, fiches pédagogiques), écris au 92 81 75 93 sur WhatsApp. 📲";
+  const calcul=s.replace(/combien (font|fait)|calcule|=|\?/g,"").replace(/x/g,"*").trim();
+  if(/^[\d\s\+\-\*\/\.\(\)]+$/.test(calcul)&&/\d/.test(calcul)){
+    try{return calcul.replace(/\*/g,"×")+" = "+Function("return ("+calcul+")")()+" ✅";}catch(e){}
+  }
+  return "Bonne question ! 🤔 Je suis encore en apprentissage. Essaie : « explique les fractions », « table de 8 », « conjugue être », ou un calcul comme « 45+37 ». Pour une réponse complète, écris à GSIASTUDIO au 92 81 75 93.";
+}
+const gsiaBtnIA=document.createElement("button");
+gsiaBtnIA.textContent="🤖";
+gsiaBtnIA.title="Assistant IA Gsia";
+gsiaBtnIA.style.cssText="position:fixed;bottom:168px;left:8px;z-index:99998;background:#0b3d27;border:2px solid #d4af37;border-radius:50%;width:36px;height:36px;font-size:17px;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)";
+gsiaBtnIA.onclick=()=>{
+  const p=gsiaPanneau("🤖 Assistant IA Gsia",
+    "<p style='text-align:center'>Pose ta question, Gsia répond<br>directement dans la discussion.</p>"
+    +"<input id='gsiaQuestion' placeholder='Ex : table de 7' style='width:100%;box-sizing:border-box;padding:13px;border:2px solid #d4af37;border-radius:12px;font-size:16px'>"
+    +"<br><br><button id='gsiaDemander' style='width:100%;background:#0b3d27;color:#f5d76e;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:bold'>🤖 Demander à Gsia</button>");
+  const q=p.querySelector("#gsiaQuestion");q.focus();
+  p.querySelector("#gsiaDemander").onclick=()=>{
+    const question=q.value.trim();if(!question)return;
+    p.remove();
+    gsiaEnvoyerTexte("🤖 @Gsia "+question+"\n\n"+gsiaReponseIA(question));
+  };
+};
+document.body.appendChild(gsiaBtnIA);
+setInterval(()=>{
+  const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
+  gsiaBtnIA.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
+},350);
+// ===== GSIA-CHAT V25 MISE A JOUR AUTOMATIQUE =====
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.getRegistrations().then(regs=>{
+    regs.forEach(r=>r.update());
+  });
+  let gsiaRecharge=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(gsiaRecharge)return;gsiaRecharge=true;
+    location.reload();
+  });
+}
+// Vérifier une nouvelle version toutes les 5 minutes
+setInterval(()=>{
+  if("serviceWorker" in navigator)
+    navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>r.update()));
+},300000);
 </script></body></html>
