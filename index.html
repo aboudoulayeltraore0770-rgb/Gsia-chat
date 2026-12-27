@@ -1221,4 +1221,24 @@ setInterval(()=>{
   if("serviceWorker" in navigator)
     navigator.serviceWorker.getRegistrations().then(regs=>regs.forEach(r=>r.update()));
 },300000);
+// ===== GSIA-CHAT V26 SEPARATEUR + SOUS-TITRE PROPRE =====
+// 1. Remplacer les retours à la ligne par un séparateur visible
+const gsiaEnvoyerV24=gsiaEnvoyerTexte;
+gsiaEnvoyerTexte=function(texte){
+  gsiaEnvoyerV24(texte.replace(/\n+/g," 👉 "));
+};
+// 2. Sous-titre : garder seulement Connecté + nom, sur une ligne
+setInterval(()=>{
+  let cible=null;
+  document.querySelectorAll("div,p,span").forEach(el=>{
+    if(el.textContent.includes("Connecté")&&el.textContent.includes("appel vidéo")){
+      if(!cible||el.textContent.length<cible.textContent.length)cible=el;
+    }
+  });
+  if(cible){
+    cible.textContent=cible.textContent.split("•")[0].split("📹")[0].trim();
+    cible.style.whiteSpace="nowrap";cible.style.fontSize="13px";
+    cible.style.textAlign="center";
+  }
+},600);
 </script></body></html>
