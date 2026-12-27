@@ -1004,4 +1004,17 @@ document.querySelectorAll("div,p,span,h1,h2").forEach(el=>{
     el.style.textOverflow="ellipsis";
   }
 });
+// ===== GSIA-CHAT V18 ICONES DEVANT TOUT =====
+[gsiaBtnVocal15,gsiaBtnVideo15].forEach(b=>{
+  if(b){b.style.zIndex="99999";b.style.top="18px";}
+});
+if(gsiaBtnVocal15)gsiaBtnVocal15.style.right="100px";
+if(gsiaBtnVideo15)gsiaBtnVideo15.style.right="56px";
+const gsiaPts18=[...document.querySelectorAll("button")].find(b=>b.textContent.trim()==="⋮");
+if(gsiaPts18){gsiaPts18.style.zIndex="99999";gsiaPts18.style.top="14px";gsiaPts18.style.right="6px";}
+document.querySelectorAll("div,p,span,h1,h2").forEach(el=>{
+  if(el.children.length===0&&el.getBoundingClientRect().top<80&&el.textContent.includes("Gsia-Chat")){
+    el.style.maxWidth="44%";el.style.fontSize="21px";el.style.overflow="hidden";el.style.whiteSpace="nowrap";
+  }
+});
 </script></body></html>
