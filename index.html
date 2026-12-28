@@ -1757,4 +1757,91 @@ setInterval(()=>{
  }catch(e){}
 },1500);
 })();
+// ===== GSIA-CHAT V39 : une seule barre du bas + musique galerie + musique IA =====
+(function(){
+// Retirer ma barre du bas en double, garder l'ancienne
+const maBarre=document.getElementById("navDisc");
+if(maBarre)maBarre.parentNode.remove();
+// Badge rouge sur l'ancienne barre Discussions
+const badge=document.createElement("span");
+badge.style.cssText="display:none;position:absolute;top:0;right:6px;background:red;color:#fff;border-radius:50%;min-width:20px;height:20px;line-height:20px;font-size:11px;font-weight:bold;text-align:center;padding:0 3px;z-index:6";
+setInterval(()=>{
+ const cible=[...document.querySelectorAll("button,div")]
+  .filter(el=>/Discussions/.test(el.textContent)&&el.textContent.trim().length<25)
+  .sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top)[0];
+ if(cible&&badge.parentNode!==cible){
+  if(getComputedStyle(cible).position=="static")cible.style.position="relative";
+  cible.appendChild(badge);
+ }
+ try{
+  const lu=+localStorage.getItem("gsia_lu")||0;
+  const n=TOUS.filter(m=>m.salon&&m.salon.startsWith("prive:")&&
+   m.salon.includes(moi)&&m.nom!=moi&&m.date&&m.date.toDate().getTime()>lu).length;
+  badge.style.display=n?"block":"none";badge.textContent=n>99?"99+":n;
+ }catch(e){}
+},800);
+
+// Musique depuis la galerie, dans l'épingle
+const pieces=document.querySelector("#menuPiece .pieces");
+const inpMusique=document.createElement("input");
+inpMusique.type="file";inpMusique.accept="audio/*";inpMusique.hidden=true;
+document.body.appendChild(inpMusique);
+inpMusique.onchange=()=>{
+ const f=inpMusique.files[0];inpMusique.value="";if(!f)return;
+ if(f.size>700000)return alert("🎵 Musique trop lourde ("+Math.round(f.size/1024)+" Ko).\nIl faut moins de 700 Ko, donc un extrait court d'environ 30 secondes.");
+ const r=new FileReader();
+ r.onload=()=>poster({texte:"🎵 "+f.name,type:"audio",media:r.result});
+ r.readAsDataURL(f);
+};
+if(pieces&&!document.getElementById("btnMusiqueGalerie")){
+ const d=document.createElement("div");d.id="btnMusiqueGalerie";
+ d.innerHTML="<span>🎵</span>Musique";
+ d.onclick=()=>{document.getElementById("menuPiece").style.display="none";inpMusique.click()};
+ pieces.appendChild(d);
+ const d2=document.createElement("div");d2.id="btnMusiqueIA";
+ d2.innerHTML="<span>🎼</span>Musique IA";
+ d2.onclick=()=>{document.getElementById("menuPiece").style.display="none";musiqueIA()};
+ pieces.appendChild(d2);
+}
+
+// Musique composée par l'IA, envoyée dans la discussion
+async function musiqueIA(){
+ const style=prompt("🎼 Musique IA : quel style ?\n1. Joyeuse\n2. Louange\n3. Traditionnelle\n\nÉcris 1, 2 ou 3","1");
+ if(!style)return;
+ const noms={"1":"🎼 Musique IA joyeuse","2":"🎼 Musique IA louange","3":"🎼 Musique IA traditionnelle"};
+ const gammes={"1":[523,587,659,784,880,784,659,587,523,659,784,1047,880,784,659,587],
+  "2":[392,440,523,587,523,440,392,330,392,440,523,659,587,523,440,392],
+  "3":[440,523,587,659,587,523,440,392,440,523,659,784,659,587,523,440]};
+ const notes=gammes[style]||gammes["1"];
+ alert("🎼 Gsia compose ta musique... écoute, elle part toute seule dans la discussion.");
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const dest=ctx.createMediaStreamDestination();
+ const rec=new MediaRecorder(dest.stream);const morceaux=[];
+ rec.ondataavailable=e=>morceaux.push(e.data);
+ rec.onstop=()=>{
+  const blob=new Blob(morceaux,{type:rec.mimeType});
+  const r=new FileReader();
+  r.onload=()=>poster({texte:(noms[style]||noms["1"])+" de "+moi,type:"audio",media:r.result});
+  r.readAsDataURL(blob);ctx.close();
+ };
+ rec.start();
+ notes.forEach((f,i)=>{
+  const t=ctx.currentTime+i*0.42;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=style=="2"?"sine":"triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.35,t+0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+  o.connect(g);g.connect(ctx.destination);g.connect(dest);
+  o.start(t);o.stop(t+0.42);
+  if(i%4==0){const b=ctx.createOscillator(),gb=ctx.createGain();
+   b.type="sine";b.frequency.value=f/2;
+   gb.gain.setValueAtTime(0.25,t);
+   gb.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+   b.connect(gb);gb.connect(ctx.destination);gb.connect(dest);
+   b.start(t);b.stop(t+1.4)}
+ });
+ setTimeout(()=>rec.stop(),notes.length*420+600);
+}
+})();
 </script></body></html>
