@@ -2393,4 +2393,50 @@ document.addEventListener("click",function(e){
 },true);
 appliquer("Général");
 })();
+// ===== GSIA-CHAT V54 : slogan DANS la discussion, ne cache plus les messages =====
+(function(){
+var vieux=document.getElementById("fondSalon");
+if(vieux)vieux.remove();
+var fonds=[
+ ["Business Lomé","rgba(0,70,60,.92)","🏙️ Lomé travaille, Lomé gagne","Que ton commerce prospère en 2027"],
+ ["IA & Business","rgba(0,60,90,.92)","🤖 L'IA au service de ton argent, pas l'inverse","2027, l'année où l'IA te rapporte"],
+ ["Le Couple Apaisé","rgba(170,35,85,.92)","❤️ Un couple apaisé, un foyer béni","Amour, dialogue et paix en 2027"],
+ ["Enseignants","rgba(0,85,45,.92)","🎓 On ne remplace pas l'enseignant, on valorise son expertise","GSIASTUDIO vous souhaite une bonne année 2027"],
+ ["Influenceurs","rgba(110,0,140,.92)","🌟 Influence avec valeur, brille avec respect","Que ton audience grandisse en 2027"],
+ ["Entrepreneurs","rgba(10,35,90,.92)","💼 Ton idée d'aujourd'hui, ton entreprise de demain","2027, l'année où ton business décolle"],
+ ["Particuliers","rgba(180,70,110,.92)","🌸 La famille d'abord, le bonheur toujours","Paix, amour et bonheur en 2027"],
+ ["Buzz","rgba(200,70,0,.92)","🔥 Le buzz qui fait grandir, pas celui qui détruit","Que ton buzz 2027 soit positif et rentable"],
+ ["Général","rgba(0,90,50,.92)","🏆 Avec Génie Savant d'IA, on s'en sort toujours gagnant","GSIASTUDIO vous souhaite santé, réussite et prospérité en 2027"]
+];
+var b=document.createElement("div");
+b.id="bandeauSalon";
+b.style.cssText="margin:8px;padding:10px 12px;border-radius:16px;text-align:center;border:1px solid rgba(255,215,0,.8);position:relative;z-index:1";
+b.innerHTML='<div style="font-size:11px;letter-spacing:4px;color:#FFD700;font-weight:bold">GSIASTUDIO</div>'
++'<div id="slogan54" style="font-size:16px;font-weight:bold;color:#fff;margin:4px 0"></div>'
++'<div id="voeu54" style="font-size:13px;color:#FFF0B4"></div>';
+var actuel=null;
+function placer(){
+ var m=document.querySelector(".m");
+ if(m&&m.parentNode&&b.parentNode!==m.parentNode){
+   m.parentNode.insertBefore(b,m.parentNode.firstChild);
+ }
+}
+function appliquer(f){
+ if(!f||f===actuel)return;
+ actuel=f;
+ b.style.background=f[1];
+ document.getElementById("slogan54").textContent=f[2];
+ document.getElementById("voeu54").textContent=f[3];
+ placer();
+ if(b.parentNode)b.parentNode.scrollTop=0;
+}
+document.addEventListener("click",function(e){
+ var t=(e.target.textContent||"");
+ for(var i=0;i<fonds.length;i++){
+   if(t.indexOf(fonds[i][0])>-1){ appliquer(fonds[i]); break; }
+ }
+},true);
+setInterval(placer,800);
+appliquer(fonds[8]);
+})();
 </script></body></html>
