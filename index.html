@@ -1456,4 +1456,146 @@ setInterval(()=>{
   const entrer=[...document.querySelectorAll("button")].find(b=>/ENTRER DANS LE CHAT/.test(b.textContent));
   gsiaBtnConcours.style.display=(entrer&&entrer.offsetParent!==null)?"none":"block";
 },350);
+// ===== GSIA-CHAT V35 : boutons rangés + répondre + profils + badge =====
+(function(){
+const barre=document.getElementById("barre");
+const outils=document.createElement("div");
+outils.style.cssText="display:flex;gap:6px;padding:7px 8px;overflow-x:auto;background:#063d24;border-top:2px solid gold;flex:none";
+barre.parentNode.insertBefore(outils,barre);
+function rangerBoutons(){
+ document.querySelectorAll("body > button").forEach(b=>{
+  if(b.id=="btnAppel"||b.id=="btnCreerBuzz")return;
+  if(getComputedStyle(b).position!="fixed")return;
+  b.style.cssText="position:static;flex:none;width:auto;height:42px;border-radius:21px;padding:0 14px;border:1px solid gold;background:#042416;color:#fff;font-size:15px";
+  if(b.title&&!b.textContent.includes(b.title.split(",")[0]))
+   b.textContent=b.textContent.trim()+" "+b.title.split(",")[0];
+  outils.appendChild(b);
+ });
+ const buzz=document.getElementById("buzz");
+ outils.style.display=(buzz&&buzz.style.display=="block")?"none":"flex";
+}
+setInterval(rangerBoutons,400);rangerBoutons();
+
+// --- Décoder les anciens messages illisibles (%2520...) ---
+function propre(t){t=t||"";for(let i=0;i<3;i++){try{const d=decodeURIComponent(t);if(d==t)break;t=d}catch(e){break}}return t}
+setInterval(()=>{
+ document.querySelectorAll("#msgs .m > span").forEach(s=>{
+  if(s.textContent.includes("%"))s.textContent=propre(s.textContent);
+ });
+ // afficher la citation sur les réponses
+ try{
+  const liste=TOUS.filter(m=>m.salon==salon);
+  document.querySelectorAll("#msgs .m").forEach((div,i)=>{
+   const m=liste[i];if(!m||!m.reponseNom||div.querySelector(".citV35"))return;
+   const c=document.createElement("div");c.className="citV35";
+   c.style.cssText="background:rgba(10,107,60,.13);border-left:4px solid #0a6b3c;border-radius:8px;padding:6px 8px;margin:4px 0;font-size:13px";
+   c.innerHTML="<b></b><br><span></span>";
+   c.querySelector("b").textContent="↩️ "+m.reponseNom;
+   c.querySelector("span").textContent=propre(m.reponseTexte);
+   div.insertBefore(c,div.querySelector(":scope > span"));
+  });
+ }catch(e){}
+},500);
+
+// --- Répondre : appui long ---
+let citation=null;
+const zone=document.createElement("div");
+zone.style.cssText="display:none;align-items:center;gap:8px;background:#fff;color:#111;padding:8px 12px;border-left:5px solid gold;flex:none";
+zone.innerHTML="<div style='flex:1;font-size:13px'><b id='citNomV35' style='color:#0a6b3c'></b><br><span id='citTexteV35'></span></div><button style='background:#eee;border:0;border-radius:50%;width:32px;height:32px'>✖️</button>";
+barre.parentNode.insertBefore(zone,barre);
+zone.querySelector("button").onclick=()=>{citation=null;zone.style.display="none"};
+const posterOrigine=poster;
+poster=function(data){
+ if(citation){data.reponseNom=citation.nom;data.reponseTexte=citation.texte;
+  citation=null;zone.style.display="none"}
+ posterOrigine(data);
+};
+const menu=document.createElement("div");
+menu.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;align-items:flex-end";
+menu.innerHTML="<div style='background:#fff;color:#111;width:100%;border-radius:22px 22px 0 0;padding:18px;text-align:center'>"
++"<button id='mRepondre' style='display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:14px;background:#25d366;color:#fff;font-weight:bold;font-size:16px'>↩️ Répondre à ce message</button>"
++"<button id='mProfil' style='display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:14px;background:#eef7f1;font-size:16px'>👤 Voir le profil</button>"
++"<button id='mSupprimer' style='display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:14px;background:#ffe3e3;color:#c00;font-size:16px'>🗑️ Supprimer</button>"
++"<button id='mAnnuler' style='display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:14px;background:#eef7f1;font-size:16px'>Annuler</button></div>";
+document.body.appendChild(menu);
+let msgChoisi=null;
+menu.querySelector("#mAnnuler").onclick=()=>menu.style.display="none";
+menu.querySelector("#mRepondre").onclick=()=>{
+ menu.style.display="none";if(!msgChoisi)return;
+ citation={nom:msgChoisi.nom,texte:(propre(msgChoisi.texte)||"📎 Média").slice(0,120)};
+ document.getElementById("citNomV35").textContent="↩️ Répondre à "+citation.nom;
+ document.getElementById("citTexteV35").textContent=citation.texte;
+ zone.style.display="flex";document.getElementById("texte").focus();
+};
+menu.querySelector("#mProfil").onclick=()=>{menu.style.display="none";if(msgChoisi)voirProfil(msgChoisi.nom)};
+menu.querySelector("#mSupprimer").onclick=()=>{menu.style.display="none";if(msgChoisi)supprimerMessage(msgChoisi)};
+let minuteur=null;
+document.addEventListener("touchstart",e=>{
+ const div=e.target.closest("#msgs .m");if(!div)return;
+ minuteur=setTimeout(()=>{
+  try{const liste=TOUS.filter(m=>m.salon==salon);
+   const i=[...document.querySelectorAll("#msgs .m")].indexOf(div);
+   msgChoisi=liste[i];if(!msgChoisi)return;
+   navigator.vibrate&&navigator.vibrate(60);
+   menu.style.display="flex";
+  }catch(err){}
+ },600);
+},{passive:true});
+["touchend","touchmove"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(minuteur),{passive:true}));
+
+// --- Profils + présence en ligne ---
+let PRESENCES={};
+try{
+ db.collection("presences").onSnapshot(s=>{PRESENCES={};s.forEach(d=>PRESENCES[d.id]=d.data())});
+ setInterval(()=>{if(moi)db.collection("presences").doc(moi)
+  .set({nom:moi,vu:firebase.firestore.FieldValue.serverTimestamp()})},30000);
+}catch(e){}
+function enLigne(nom){const p=PRESENCES[nom];
+ return p&&p.vu&&Date.now()-p.vu.toDate().getTime()<120000}
+const profil=document.createElement("div");
+profil.style.cssText="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:41;align-items:flex-end";
+profil.innerHTML="<div style='background:#fff;color:#111;width:100%;border-radius:22px 22px 0 0;padding:18px;text-align:center'>"
++"<div id='pAvatar' style='width:82px;height:82px;border-radius:50%;background:linear-gradient(135deg,#0a6b3c,gold);color:#fff;font-size:38px;line-height:82px;margin:0 auto'></div>"
++"<h2 id='pNom' style='margin:10px 0 4px'></h2><p id='pEtat' style='color:#666;margin:0 0 10px'></p>"
++"<button id='pPrive' style='display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:14px;background:#25d366;color:#fff;font-weight:bold;font-size:16px'>💬 Discussion privée</button>"
++"<button id='pFermer' style='display:block;width:100%;padding:14px;margin:7px 0;border:0;border-radius:14px;background:#eef7f1;font-size:16px'>Fermer</button></div>";
+document.body.appendChild(profil);
+profil.querySelector("#pFermer").onclick=()=>profil.style.display="none";
+function voirProfil(nom){
+ document.getElementById("pNom").textContent=nom;
+ document.getElementById("pAvatar").textContent=nom.charAt(0).toUpperCase();
+ const p=PRESENCES[nom];
+ document.getElementById("pEtat").textContent=enLigne(nom)?"🟢 En ligne maintenant":
+  (p&&p.vu?"⚪ Vu le "+p.vu.toDate().toLocaleString("fr-FR"):"⚪ Hors ligne");
+ const b=document.getElementById("pPrive");
+ b.style.display=nom==moi?"none":"block";
+ b.onclick=()=>{profil.style.display="none";prive(nom)};
+ profil.style.display="flex";
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("#msgs .m > b");if(!b)return;
+ e.stopPropagation();e.preventDefault();
+ voirProfil(b.textContent.replace("🟢 ","").trim());
+},true);
+
+// --- Badge rouge sur Discussions ---
+const badge=document.createElement("span");
+badge.style.cssText="display:none;position:absolute;top:2px;right:8px;background:red;color:#fff;border-radius:50%;min-width:21px;height:21px;line-height:21px;font-size:12px;font-weight:bold;text-align:center;padding:0 4px;z-index:5";
+function majBadge(){
+ const cible=[...document.querySelectorAll("button,div,a")]
+  .find(el=>el.children.length<4&&/Discussions/.test(el.textContent)&&el.textContent.length<30);
+ if(cible&&badge.parentNode!==cible){
+  if(getComputedStyle(cible).position=="static")cible.style.position="relative";
+  cible.appendChild(badge);
+  cible.addEventListener("click",()=>{localStorage.setItem("gsia_lu",Date.now())});
+ }
+ try{
+  const lu=+localStorage.getItem("gsia_lu")||0;
+  const n=TOUS.filter(m=>m.salon&&m.salon.startsWith("prive:")&&
+   m.salon.includes(moi)&&m.nom!=moi&&m.date&&m.date.toDate().getTime()>lu).length;
+  badge.style.display=n?"block":"none";badge.textContent=n>99?"99+":n;
+ }catch(e){}
+}
+setInterval(majBadge,800);majBadge();
+})();
 </script></body></html>
