@@ -1598,4 +1598,104 @@ function majBadge(){
 }
 setInterval(majBadge,800);majBadge();
 })();
+// ===== GSIA-CHAT V36 : nom, panneaux qui se ferment, barre du bas =====
+(function(){
+// 1. La case du nom redevient une case du nom
+function nettoyerNom(){
+ const p=document.getElementById("pseudo");
+ if(p&&p.value.includes("Motivation"))p.value="";
+ if(p)p.placeholder="Écris ton nom / pseudo";
+ try{
+  if(moi&&moi.includes("Motivation")){
+   moi="";localStorage.removeItem("gsia_pseudo");
+   document.getElementById("login").style.display="flex";
+   if(p)p.value="";
+  }
+ }catch(e){}
+}
+nettoyerNom();setInterval(nettoyerNom,1000);
+
+// 2. Cliquer une icône ouvre, recliquer ferme
+let panneauOuvert=null,boutonOuvert=null;
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const avant=[...document.querySelectorAll("body > div")]
+  .filter(d=>getComputedStyle(d).position=="fixed"&&d.style.display!="none"&&d.offsetParent!==null);
+ if(b===boutonOuvert&&panneauOuvert){
+  setTimeout(()=>{panneauOuvert.style.display="none";
+   panneauOuvert=null;boutonOuvert=null},50);
+  return;
+ }
+ setTimeout(()=>{
+  const apres=[...document.querySelectorAll("body > div")]
+   .filter(d=>getComputedStyle(d).position=="fixed"&&d.style.display!="none"&&d.offsetParent!==null);
+  const nouveau=apres.find(d=>!avant.includes(d));
+  if(nouveau){panneauOuvert=nouveau;boutonOuvert=b}
+ },350);
+},true);
+
+// 3. Barre du bas Discussions, avec badge rouge
+const nav=document.createElement("div");
+nav.style.cssText="display:flex;background:#042416;border-top:2px solid gold;flex:none";
+nav.innerHTML=
+ "<button id='navDisc' style='flex:1;background:none;border:0;color:#fff;padding:9px 2px;font-size:13px;position:relative'>💬<br>Discussions"
+ +"<span id='badgeV36' style='display:none;position:absolute;top:3px;right:calc(50% - 26px);background:red;color:#fff;border-radius:50%;min-width:21px;height:21px;line-height:21px;font-size:12px;font-weight:bold;padding:0 4px'></span></button>"
+ +"<button id='navSalons' style='flex:1;background:none;border:0;color:#fff;padding:9px 2px;font-size:13px'>🌍<br>Salons</button>"
+ +"<button id='navBuzz' style='flex:1;background:none;border:0;color:#fff;padding:9px 2px;font-size:13px'>🔥<br>Buzz</button>"
+ +"<button id='navProfil' style='flex:1;background:none;border:0;color:#fff;padding:9px 2px;font-size:13px'>👤<br>Profil</button>";
+document.body.appendChild(nav);
+document.getElementById("navSalons").onclick=()=>{salon="general";autrePrive="";afficher()};
+document.getElementById("navBuzz").onclick=()=>{salon="buzz";autrePrive="";afficher()};
+document.getElementById("navProfil").onclick=()=>alert("👤 Connecté : "+moi+"\n\nTouche le nom d'une personne dans les messages pour voir son profil 🟢 en ligne et lui écrire en privé.");
+document.getElementById("navDisc").onclick=()=>{
+ localStorage.setItem("gsia_lu",Date.now());
+ const gens={};
+ try{TOUS.forEach(m=>{if(m.salon&&m.salon.startsWith("prive:")&&m.salon.includes(moi)){
+  const autre=m.salon.replace("prive:","").split("|").find(x=>x!=moi);
+  if(autre)gens[autre]=m.texte||"📎 Média"}})}catch(e){}
+ const noms=Object.keys(gens);
+ if(!noms.length)return alert("💬 Aucune discussion privée pour le moment.\n\nTouche le nom d'une personne dans un salon, puis 💬 Discussion privée.");
+ const choix=prompt("💬 Tes discussions privées :\n\n"+noms.map((n,i)=>(i+1)+". "+n).join("\n")+"\n\nÉcris le numéro :");
+ const n=noms[+choix-1];if(n)prive(n);
+};
+setInterval(()=>{
+ try{
+  const lu=+localStorage.getItem("gsia_lu")||0;
+  const n=TOUS.filter(m=>m.salon&&m.salon.startsWith("prive:")&&
+   m.salon.includes(moi)&&m.nom!=moi&&m.date&&m.date.toDate().getTime()>lu).length;
+  const b=document.getElementById("badgeV36");
+  b.style.display=n?"block":"none";b.textContent=n>99?"99+":n;
+ }catch(e){}
+},800);
+})();
+// ===== GSIA-CHAT V37 : zéro débordement, panneaux centrés =====
+(function(){
+const style=document.createElement("style");
+style.textContent=
+"html,body{overflow-x:hidden!important;max-width:100vw!important}"
++"header small{white-space:normal!important;word-break:break-word!important;line-height:1.35}"
++"#msgs{overflow-x:hidden!important}"
++".m{max-width:84%!important;word-break:break-word!important}"
++"input,textarea,select{max-width:100%!important;box-sizing:border-box!important}"
++"img,video{max-width:100%!important}";
+document.head.appendChild(style);
+function centrer(){
+ // en-tête : couper le texte trop long
+ const qui=document.getElementById("qui");
+ if(qui&&qui.textContent.includes("Motivation"))
+  qui.textContent="GSIASTUDIO · 📹 en haut = appel vidéo";
+ // tous les panneaux ouverts : centrés, jamais plus larges que l'écran
+ document.querySelectorAll("body > div").forEach(d=>{
+  if(["login","appel","cameraBuzz","msgs","buzz","salons","barre","enreg","emojis","menuPiece"].includes(d.id))return;
+  const cs=getComputedStyle(d);
+  if(cs.position!="fixed"||d.style.display=="none")return;
+  d.style.left="8px";d.style.right="8px";
+  d.style.width="auto";d.style.maxWidth="calc(100vw - 16px)";
+  d.style.boxSizing="border-box";d.style.overflowX="hidden";
+  d.style.overflowY="auto";d.style.maxHeight="85dvh";
+ });
+ document.documentElement.scrollLeft=0;document.body.scrollLeft=0;
+}
+centrer();setInterval(centrer,400);
+})();
 </script></body></html>
