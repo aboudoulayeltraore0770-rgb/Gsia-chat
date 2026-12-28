@@ -2321,4 +2321,15 @@ setInterval(()=>{
  if(t&&t.placeholder!="Message...")t.placeholder="Message...";
 },500);
 })();
+// ===== GSIA-CHAT V51 : suppression ancien cache, toujours la derniere version =====
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.getRegistrations().then(function(rs){
+  rs.forEach(function(r){r.unregister();});
+ });
+}
+if(window.caches){
+ caches.keys().then(function(ks){
+  ks.forEach(function(k){caches.delete(k);});
+ });
+}
 </script></body></html>
