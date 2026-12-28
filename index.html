@@ -2064,4 +2064,235 @@ setInterval(()=>{
  });
 },400);
 })();
+// GSIA-CHAT V43 : bouton Lire décollé du titre
+(function(){const s=document.createElement("style");
+s.textContent="div[style*='z-index: 55'] button[data-art]{display:block!important;margin-top:9px!important}";
+document.head.appendChild(s)})();
+// GSIA-CHAT V44 : texte des statuts en blanc lisible
+(function(){const s=document.createElement("style");
+s.textContent="#listeStatuts div,#listeStatuts p{color:#fff!important}"
++"#listeStatuts b{color:#ffd700!important;font-size:16px}"
++"#listeStatuts p{font-size:18px;font-weight:bold;margin:8px 0 2px}";
+document.head.appendChild(s)})();
+// ===== GSIA-CHAT V45 : créer un groupe + créer un événement =====
+(function(){
+const panneau=document.createElement("div");
+panneau.style.cssText="display:none;position:fixed;top:64px;left:8px;right:8px;bottom:70px;z-index:56;background:#fff;border-radius:18px;overflow-y:auto;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.4);color:#222";
+document.body.appendChild(panneau);
+function ouvrir(html){panneau.innerHTML=
+ "<button onclick='this.parentNode.style.display=\"none\"' style='float:right;border:0;background:#eee;border-radius:50%;width:34px;height:34px'>✕</button>"+html;
+ panneau.style.display="block"}
+const champ="width:100%;padding:13px;margin:7px 0;border-radius:12px;border:1px solid #ccc;box-sizing:border-box";
+const gros="display:block;width:100%;padding:14px;margin-top:12px;border:0;border-radius:13px;background:#063d24;color:gold;font-weight:bold;font-size:16px";
+
+function pageGroupes(){
+ const fixes=[["buzz","🔥 Buzz"],["general","🌍 Général"],
+  ["enseignants","🎓 Enseignants APC"],["entrepreneurs","💼 Entrepreneurs"],
+  ["influenceurs","⭐ Influenceurs & Influenceuses"],["particuliers","👥 Particuliers"]];
+ ouvrir("<h3 style='color:#063d24'>👥 Mes groupes et salons</h3>"
+ +fixes.map(g=>"<button data-salon='"+g[0]+"' style='display:block;width:100%;text-align:left;padding:14px;margin:7px 0;border:1px solid #ddd;border-radius:13px;background:#f4fbf6;font-size:16px'>"+g[1]+"</button>").join("")
+ +"<h4 style='color:#063d24'>👥 Groupes créés par les membres</h4><div id='listeGroupes'>Chargement...</div>"
+ +"<h4 style='color:#063d24'>➕ Créer mon groupe</h4>"
+ +"<input id='nomGroupe' placeholder='Nom du groupe, ex : Famille BAH' style='"+champ+"'>"
+ +"<button id='creerGroupe' style='"+gros+"'>👥 Créer le groupe</button>");
+ panneau.querySelectorAll("[data-salon]").forEach(b=>b.onclick=()=>{
+  salon=b.dataset.salon;autrePrive="";panneau.style.display="none";afficher()});
+ db.collection("groupes").orderBy("date","desc").limit(30).get().then(s=>{
+  const l=document.getElementById("listeGroupes");if(!l)return;
+  l.innerHTML=s.empty?"Aucun groupe créé pour le moment.":"";
+  s.forEach(doc=>{const g=doc.data();
+   const b=document.createElement("button");
+   b.style.cssText="display:block;width:100%;text-align:left;padding:14px;margin:7px 0;border:2px solid gold;border-radius:13px;background:#fffdf0;font-size:16px";
+   b.textContent="👥 "+g.nom+"  · par "+g.createur;
+   b.onclick=()=>{salon="groupe:"+g.nom;autrePrive="";
+    panneau.style.display="none";afficher();
+    alert("👥 Bienvenue dans le groupe "+g.nom+" !\nÉcris ton premier message.")};
+   l.appendChild(b)})});
+ document.getElementById("creerGroupe").onclick=()=>{
+  const nom=document.getElementById("nomGroupe").value.trim();
+  if(!nom)return alert("Écris le nom du groupe 👥");
+  db.collection("groupes").add({nom:nom,createur:moi,
+   date:firebase.firestore.FieldValue.serverTimestamp()})
+  .then(()=>{salon="groupe:"+nom;autrePrive="";
+   panneau.style.display="none";afficher();
+   poster({texte:"👥 Groupe « "+nom+" » créé par "+moi+" ! Bienvenue à tous 🎉"})})
+  .catch(e=>alert("Erreur : "+e.message))};
+}
+
+function pageEvenement(){
+ ouvrir("<h3 style='color:#063d24'>📅 Créer un événement</h3>"
+ +"<input id='evTitre' placeholder='Titre, ex : Anniversaire' style='"+champ+"'>"
+ +"<input id='evQui' placeholder='Pour qui ? ex : Le Prince' style='"+champ+"'>"
+ +"<input id='evDate' type='date' style='"+champ+"'>"
+ +"<input id='evHeure' type='time' style='"+champ+"'>"
+ +"<input id='evLieu' placeholder='Lieu, ex : Bar 228, Lomé' style='"+champ+"'>"
+ +"<button id='publierEv' style='"+gros+"'>📅 Publier l'invitation</button>"
+ +"<p style='color:#666'>La carte d'invitation sera publiée dans le salon où tu te trouves.</p>");
+ document.getElementById("publierEv").onclick=()=>{
+  const t=document.getElementById("evTitre").value.trim();
+  const q=document.getElementById("evQui").value.trim();
+  const d=document.getElementById("evDate").value;
+  const h=document.getElementById("evHeure").value;
+  const l=document.getElementById("evLieu").value.trim();
+  if(!t||!d)return alert("Il faut au moins le titre et la date 📅");
+  const dateFr=new Date(d+"T12:00").toLocaleDateString("fr-FR",
+   {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const carte="💌 ✨ CARTE D'INVITATION ✨ 💌\n━━━━━━━━━━━━━━\n🎉 "+t
+   +(q?"\n👤 "+q:"")+"\n📅 "+dateFr+(h?" à "+h.replace(":","h"):"")
+   +(l?"\n📍 "+l:"")+"\n━━━━━━━━━━━━━━\n🙏 Vous êtes cordialement invité(e) !"
+   +"\nVotre présence nous honorera 🙏\n✨ Créée avec GSIASTUDIO IA ✨";
+  panneau.style.display="none";poster({texte:carte});
+  db.collection("evenements").add({titre:t,qui:q,date:d,heure:h,lieu:l,
+   par:moi,cree:firebase.firestore.FieldValue.serverTimestamp()});
+ };
+}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,div");if(!t)return;
+ const txt=t.textContent.trim();
+ if(txt=="👥Groupe"||txt=="Groupe"){e.stopPropagation();e.preventDefault();pageGroupes()}
+ if(txt.includes("Événement")&&txt.length<20){e.stopPropagation();e.preventDefault();pageEvenement()}
+},true);
+})();
+// ===== GSIA-CHAT V46 : image sur la carte d'événement / vœux / souhaits =====
+(function(){
+const IMAGES=[
+ ["🎂 Anniversaire","https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800&q=70"],
+ ["💍 Mariage","https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=70"],
+ ["🎆 Vœux Nouvel An","https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=70"],
+ ["💐 Souhaits / Merci","https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=800&q=70"],
+ ["🎓 Réussite","https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=800&q=70"],
+ ["👶 Baptême / Naissance","https://images.unsplash.com/photo-1519689680058-324335c77eba?w=800&q=70"],
+ ["🕊️ Deuil / Condoléances","https://images.unsplash.com/photo-1508610048659-a06b669e3321?w=800&q=70"],
+ ["🙏 Prière / Louange","https://images.unsplash.com/photo-1507692049790-de58290a4334?w=800&q=70"]];
+let choisie="";
+setInterval(()=>{
+ const btn=document.getElementById("publierEv");
+ if(!btn||document.getElementById("choixImageEv"))return;
+ choisie="";
+ const zone=document.createElement("div");zone.id="choixImageEv";
+ zone.innerHTML="<b style='color:#063d24'>🖼️ Image de la carte :</b>"
+  +"<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0'>"
+  +IMAGES.map((im,i)=>"<div data-img='"+i+"' style='border:3px solid transparent;border-radius:13px;overflow:hidden;cursor:pointer'>"
+   +"<img src='"+im[1]+"' style='width:100%;height:78px;object-fit:cover;display:block'>"
+   +"<div style='text-align:center;font-size:13px;font-weight:bold;padding:5px 2px;background:#f4fbf6'>"+im[0]+"</div></div>").join("")
+  +"</div><button id='imgGalerieEv' style='width:100%;padding:12px;border-radius:12px;border:2px dashed #063d24;background:#fff;font-weight:bold'>📷 Ou mon image depuis la galerie</button>";
+ btn.parentNode.insertBefore(zone,btn);
+ zone.querySelectorAll("[data-img]").forEach(d=>d.onclick=()=>{
+  zone.querySelectorAll("[data-img]").forEach(x=>x.style.borderColor="transparent");
+  d.style.borderColor="gold";choisie=IMAGES[+d.dataset.img][1]});
+ document.getElementById("imgGalerieEv").onclick=()=>{
+  const i=document.createElement("input");i.type="file";i.accept="image/*";
+  i.onchange=()=>{const f=i.files[0];if(!f)return;
+   if(f.size>700000)return alert("Image trop lourde : moins de 700 Ko.");
+   const r=new FileReader();r.onload=()=>{choisie=r.result;
+    alert("📷 Ton image est choisie, publie maintenant.")};
+   r.readAsDataURL(f)};i.click()};
+},500);
+
+// Publier avec l'image quand elle est choisie
+document.addEventListener("click",e=>{
+ if(e.target.id!="publierEv"||!choisie)return;
+ e.stopPropagation();e.preventDefault();
+ const t=document.getElementById("evTitre").value.trim();
+ const q=document.getElementById("evQui").value.trim();
+ const d=document.getElementById("evDate").value;
+ const h=document.getElementById("evHeure").value;
+ const l=document.getElementById("evLieu").value.trim();
+ if(!t||!d)return alert("Il faut au moins le titre et la date 📅");
+ const dateFr=new Date(d+"T12:00").toLocaleDateString("fr-FR",
+  {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ const carte="💌 ✨ CARTE D'INVITATION ✨ 💌\n━━━━━━━━━━━━━━\n🎉 "+t
+  +(q?"\n👤 "+q:"")+"\n📅 "+dateFr+(h?" à "+h.replace(":","h"):"")
+  +(l?"\n📍 "+l:"")+"\n━━━━━━━━━━━━━━\n🙏 Vous êtes cordialement invité(e) !"
+  +"\nVotre présence nous honorera 🙏\n✨ Créée avec GSIASTUDIO IA ✨";
+ const img=choisie;choisie="";
+ e.target.closest("div").style.display="none";
+ poster({texte:"💌 "+t,type:"image",media:img});
+ setTimeout(()=>poster({texte:carte}),900);
+},true);
+})();
+// ===== GSIA-CHAT V47 : polices décoratives + couleurs d'écriture =====
+(function(){
+let police="",couleur="";
+const POLICES=[
+ ["Normal",""],["Classique","Georgia,serif"],["Manuscrit","'Comic Sans MS',cursive"],
+ ["Machine","monospace"],["Affiche","Impact,sans-serif"],["Élégant","'Palatino Linotype',serif"]];
+const COULEURS=[["Noir",""],["🟢 Vert","#0a6b3c"],["🔴 Rouge","#c62828"],
+ ["🟡 Doré","#b8860b"],["🔵 Bleu","#1565c0"],["🩷 Rose","#d81b60"],["🟣 Violet","#6a1b9a"]];
+function transformer(txt,style){
+ const cartes={gras:[0x1D400,0x1D41A,0x1D7CE],script:[0x1D49C,0x1D4B6,null],
+  double:[0x1D538,0x1D552,0x1D7D8],gothique:[0x1D504,0x1D51E,null]};
+ const c=cartes[style];if(!c)return txt;
+ return [...txt].map(ch=>{
+  const n=ch.codePointAt(0);
+  if(n>=65&&n<=90)return String.fromCodePoint(c[0]+n-65);
+  if(n>=97&&n<=122)return String.fromCodePoint(c[1]+n-97);
+  if(c[2]&&n>=48&&n<=57)return String.fromCodePoint(c[2]+n-48);
+  return ch}).join("");
+}
+let deco="";
+const panneau=document.createElement("div");
+panneau.style.cssText="display:none;position:fixed;left:8px;right:8px;bottom:150px;z-index:58;background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.45);color:#222";
+panneau.innerHTML="<button id='fermerAa' style='float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px'>✕</button>"
+ +"<h3 style='color:#063d24;margin:2px 0 8px'>Aa Police et couleur</h3>"
+ +"<div id='apercuAa' style='border:2px dashed #063d24;border-radius:13px;padding:15px;text-align:center;font-size:19px;margin-bottom:11px'>Avec Génie Savant d'IA 🏆</div>"
+ +"<b>Polices :</b><br>"+POLICES.map((p,i)=>"<button data-pol='"+i+"' style='margin:4px;padding:9px 12px;border-radius:11px;border:1px solid #ccc;background:#fff;font-family:"+p[1]+"'>"+p[0]+"</button>").join("")
+ +"<br><b>Décoratives :</b><br>"
+ +[["𝐆𝐫𝐚𝐬 stylé","gras"],["𝒮𝒸𝓇𝒾𝓅𝓉","script"],["𝔻𝕠𝕦𝕓𝕝𝕖","double"],["𝔊𝔬𝔱𝔥𝔦𝔮𝔲𝔢","gothique"],["Aucune",""]]
+  .map(d=>"<button data-deco='"+d[1]+"' style='margin:4px;padding:9px 12px;border-radius:11px;border:1px solid #ccc;background:#fff'>"+d[0]+"</button>").join("")
+ +"<br><b>Couleurs :</b><br>"+COULEURS.map((c,i)=>"<button data-coul='"+i+"' style='margin:4px;padding:9px 12px;border-radius:11px;border:1px solid #ccc;background:#fff;color:"+(c[1]||"#222")+";font-weight:bold'>"+c[0]+"</button>").join("");
+document.body.appendChild(panneau);
+function apercu(){const a=document.getElementById("apercuAa");
+ a.style.fontFamily=police;a.style.color=couleur||"#222";
+ a.textContent=transformer("Avec Génie Savant d'IA 🏆",deco)}
+panneau.querySelector("#fermerAa").onclick=()=>panneau.style.display="none";
+panneau.querySelectorAll("[data-pol]").forEach(b=>b.onclick=()=>{
+ police=POLICES[+b.dataset.pol][1];apercu()});
+panneau.querySelectorAll("[data-deco]").forEach(b=>b.onclick=()=>{
+ deco=b.dataset.deco;apercu()});
+panneau.querySelectorAll("[data-coul]").forEach(b=>b.onclick=()=>{
+ couleur=COULEURS[+b.dataset.coul][1];apercu()});
+
+// Bouton Aa à côté de la case d'écriture
+setInterval(()=>{
+ const barre=document.getElementById("barre");
+ if(barre&&!document.getElementById("btnAa")){
+  const b=document.createElement("button");b.id="btnAa";b.textContent="Aa";
+  b.style.cssText="border:2px solid gold;background:#063d24;color:gold;border-radius:50%;width:42px;height:42px;font-weight:bold;flex:none";
+  b.onclick=()=>panneau.style.display=
+   panneau.style.display=="block"?"none":"block";
+  barre.insertBefore(b,barre.firstChild);
+ }
+},700);
+
+// Au moment d'envoyer : appliquer police décorative + couleur
+document.addEventListener("click",e=>{
+ if(e.target.id!="envoyer")return;
+ const inp=document.getElementById("texte");
+ if(!inp||!inp.value.trim())return;
+ if(deco)inp.value=transformer(inp.value,deco);
+ if(police||couleur)
+  inp.value="[[GSIA:"+encodeURIComponent(police)+"|"+couleur+"]]"+inp.value;
+ panneau.style.display="none";
+},true);
+
+// Afficher le style chez tout le monde, cacher le code
+setInterval(()=>{
+ document.querySelectorAll("#msgs .m").forEach(div=>{
+  const t=div.textContent;
+  const m=t.match(/\[\[GSIA:([^|]*)\|([^\]]*)\]\]/);
+  if(!m||div.dataset.styleApplique)return;
+  div.dataset.styleApplique="1";
+  div.childNodes.forEach(n=>{
+   if(n.nodeType==3&&n.textContent.includes("[[GSIA:"))
+    n.textContent=n.textContent.replace(/\[\[GSIA:[^\]]*\]\]/,"")});
+  div.querySelectorAll("span,div,p").forEach(el=>{
+   if(el.textContent.includes("[[GSIA:"))
+    el.textContent=el.textContent.replace(/\[\[GSIA:[^\]]*\]\]/,"")});
+  if(m[1])div.style.fontFamily=decodeURIComponent(m[1]);
+  if(m[2])div.style.color=m[2];
+ });
+},600);
+})();
 </script></body></html>
