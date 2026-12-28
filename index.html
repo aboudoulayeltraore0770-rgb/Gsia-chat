@@ -1844,4 +1844,201 @@ async function musiqueIA(){
  setTimeout(()=>rec.stop(),notes.length*420+600);
 }
 })();
+// ===== GSIA-CHAT V40 : Actualités par catégorie + Statuts complets =====
+(function(){
+const panneau=document.createElement("div");
+panneau.style.cssText="display:none;position:fixed;top:64px;left:8px;right:8px;bottom:70px;z-index:55;background:#fff;border-radius:18px;overflow-y:auto;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+document.body.appendChild(panneau);
+function ouvrir(html){panneau.innerHTML=
+ "<button onclick='this.parentNode.style.display=\"none\"' style='float:right;border:0;background:#eee;border-radius:50%;width:34px;height:34px;font-size:17px'>✕</button>"+html;
+ panneau.style.display="block";panneau.scrollTop=0}
+
+const ACTUS={
+"⚽ Sport":{img:"https://picsum.photos/seed/gsiasport/800/380",articles:[
+ ["Le football, roi en Afrique","De Lomé à Abidjan, le football rassemble les quartiers. Les Éperviers du Togo font vibrer tout le pays à chaque match, et les jeunes talents des centres de formation rêvent des grands stades européens."],
+ ["Courir pour sa santé","30 minutes de marche rapide par jour réduisent le risque de diabète et de tension. Pas besoin de salle : la rue du quartier suffit, tôt le matin avant le soleil."],
+ ["Les arts martiaux au Togo","Judo, taekwondo, karaté : les clubs togolais forment des champions et apprennent la discipline aux enfants dès 6 ans."]]},
+"📰 Infos":{img:"https://picsum.photos/seed/gsiainfos/800/380",articles:[
+ ["Lomé grandit","La capitale togolaise se transforme : nouvelles routes, port en eau profonde parmi les premiers d'Afrique de l'Ouest, et le numérique qui arrive dans les écoles."],
+ ["Le téléphone devient une école","Avec un simple smartphone, on peut apprendre l'informatique, l'anglais et même créer son entreprise. C'est le combat de GSIASTUDIO : le savoir pour tous."],
+ ["Protéger sa santé en saison sèche","Boire beaucoup d'eau, se laver les mains, dormir sous moustiquaire : trois gestes simples qui évitent la plupart des maladies."]]},
+"😂 Blagues":{img:"https://picsum.photos/seed/gsiablague/800/380",articles:[
+ ["Le maître et l'élève","Le maître : « Si tu as 10 mangues et que je t'en prends 3, il te reste quoi ? » L'élève : « Une bagarre, monsieur ! » 😂"],
+ ["Le téléphone de papa","Papa cherche ses lunettes partout. Son fils : « Papa, elles sont sur ta tête. » Papa : « Ah, je croyais que c'était le wifi qui me grattait. » 😂"],
+ ["Le taxi-moto","Le client : « Zém, tu vas vite hein ! » Le zém : « Mon frère, c'est le vent qui me pousse, moi je tiens seulement le guidon. » 😂"]]},
+"💰 Économie":{img:"https://picsum.photos/seed/gsiaeco/800/380",articles:[
+ ["Vendre avec son téléphone","WhatsApp Business, Facebook, TikTok : aujourd'hui un commerçant de Lomé peut vendre dans tout le Togo sans boutique. Une belle photo et un prix clair font la différence."],
+ ["Épargner petit à petit","Mettre de côté 200 F par jour, c'est plus de 70 000 F en un an. La richesse commence par la régularité, pas par le gros montant."],
+ ["Le mobile money change tout","Flooz et Tmoney permettent d'envoyer de l'argent en quelques secondes, même au village. Fini les longs voyages pour remettre l'argent à la famille."]]},
+"🚀 Aérospatiale":{img:"https://picsum.photos/seed/gsiaspace/800/380",articles:[
+ ["On retourne sur la Lune","Les agences spatiales préparent le retour des astronautes sur la Lune, puis Mars. Une femme et un homme de couleur feront partie des premiers équipages."],
+ ["Les satellites nous regardent","Météo, GPS, télévision, internet : plus de 8 000 satellites tournent autour de la Terre et servent même les villages du Togo."],
+ ["Un Africain dans l'espace ?","Plusieurs pays africains ont déjà leurs satellites. Le rêve d'un astronaute togolais commence par les sciences à l'école, dès le primaire."]]}
+};
+function pageActus(){
+ ouvrir("<h3>📰 Actualités GSIA</h3><p style='color:#666'>Choisis une catégorie :</p>"+
+ Object.keys(ACTUS).map(c=>"<button data-cat='"+c+"' style='display:block;width:100%;text-align:left;padding:15px;margin:8px 0;border:2px solid #063d24;border-radius:14px;background:#f4fbf6;font-size:17px;font-weight:bold'>"+c+"</button>").join(""));
+ panneau.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{
+  const c=b.dataset.cat,a=ACTUS[c];
+  ouvrir("<h3>"+c+"</h3><img src='"+a.img+"' style='width:100%;border-radius:14px'>"+
+  a.articles.map((x,i)=>"<div style='border-bottom:1px solid #eee;padding:13px 2px'>"
+   +"<b style='font-size:16px'>"+x[0]+"</b>"
+   +"<p id='art"+i+"' style='display:none;color:#333;line-height:1.55'>"+x[1]+"</p>"
+   +"<button data-art='"+i+"' style='border:0;background:#063d24;color:gold;border-radius:10px;padding:8px 14px;font-weight:bold'>Lire</button></div>").join("")
+  +"<button id='retourActus' style='width:100%;padding:13px;margin-top:12px;border-radius:12px;border:2px solid #063d24;background:#fff;font-weight:bold'>⬅ Toutes les catégories</button>");
+  panneau.querySelectorAll("[data-art]").forEach(x=>x.onclick=()=>{
+   const p=document.getElementById("art"+x.dataset.art);
+   p.style.display=p.style.display=="none"?"block":"none"});
+  document.getElementById("retourActus").onclick=pageActus;
+ });
+}
+
+// ---- Statuts : texte, image, musique, décoration ----
+let fondChoisi="linear-gradient(135deg,#063d24,#0a6b3c)";
+const FONDS=["linear-gradient(135deg,#063d24,#0a6b3c)","linear-gradient(135deg,#7b1e5a,#e91e63)",
+"linear-gradient(135deg,#1a237e,#42a5f5)","linear-gradient(135deg,#e65100,#ffb300)",
+"linear-gradient(135deg,#311b92,#7c4dff)","linear-gradient(135deg,#000,#444)"];
+const DECOS=["","🌸🌺🌸","⭐✨⭐","🎉🎊🎉","🙏✝️🙏","❤️💛💚","🏆👑🏆"];
+function publierStatut(champs){
+ db.collection("statuts").add(Object.assign({nom:moi,
+  date:firebase.firestore.FieldValue.serverTimestamp()},champs))
+  .then(()=>{alert("⭕ Statut publié ! Tout le monde peut le voir.");pageStatuts()})
+  .catch(e=>alert("Erreur : "+e.message));
+}
+function pageStatuts(){
+ ouvrir("<h3>⭕ Statuts</h3>"
+ +"<div id='apercuStatut' style='border-radius:16px;padding:26px 16px;text-align:center;color:#fff;font-size:19px;font-weight:bold;background:"+fondChoisi+"'>"
+ +"<div id='decoStatut'></div><div id='texteApercu'>Ton statut ici</div></div>"
+ +"<input id='texteStatut' placeholder='Écris ton statut...' style='width:100%;padding:13px;margin:12px 0;border-radius:12px;border:1px solid #ccc'>"
+ +"<b>🎨 Fond :</b> "+FONDS.map((f,i)=>"<button data-fond='"+i+"' style='width:38px;height:38px;border-radius:50%;border:2px solid #fff;margin:4px;background:"+f+"'></button>").join("")
+ +"<br><b>✨ Décoration :</b> "+DECOS.map((d,i)=>"<button data-deco='"+i+"' style='padding:8px 11px;margin:4px;border-radius:10px;border:1px solid #ccc;background:#fff'>"+(d||"Aucune")+"</button>").join("")
+ +"<button id='pubTexte' style='display:block;width:100%;padding:14px;margin-top:14px;border:0;border-radius:13px;background:#063d24;color:gold;font-weight:bold;font-size:16px'>⭕ Publier ce statut</button>"
+ +"<div style='display:flex;gap:8px;margin-top:9px'>"
+ +"<button id='pubImage' style='flex:1;padding:13px;border-radius:13px;border:2px solid #063d24;background:#fff;font-weight:bold'>🖼️ Image</button>"
+ +"<button id='pubMusique' style='flex:1;padding:13px;border-radius:13px;border:2px solid #063d24;background:#fff;font-weight:bold'>🎵 Musique</button></div>"
+ +"<h4 style='margin-top:20px'>👀 Statuts des autres</h4><div id='listeStatuts'>Chargement...</div>");
+ const txt=document.getElementById("texteStatut");
+ txt.oninput=()=>document.getElementById("texteApercu").textContent=txt.value||"Ton statut ici";
+ panneau.querySelectorAll("[data-fond]").forEach(b=>b.onclick=()=>{
+  fondChoisi=FONDS[+b.dataset.fond];
+  document.getElementById("apercuStatut").style.background=fondChoisi});
+ let deco="";
+ panneau.querySelectorAll("[data-deco]").forEach(b=>b.onclick=()=>{
+  deco=DECOS[+b.dataset.deco];
+  document.getElementById("decoStatut").textContent=deco});
+ document.getElementById("pubTexte").onclick=()=>{
+  if(!txt.value.trim())return alert("Écris d'abord ton statut ✍️");
+  publierStatut({texte:txt.value.trim(),fond:fondChoisi,deco:deco})};
+ const choixFichier=(accept,cb)=>{const i=document.createElement("input");
+  i.type="file";i.accept=accept;i.onchange=()=>{const f=i.files[0];if(!f)return;
+   if(f.size>700000)return alert("Fichier trop lourd : moins de 700 Ko.");
+   const r=new FileReader();r.onload=()=>cb(r.result,f.name);r.readAsDataURL(f)};i.click()};
+ document.getElementById("pubImage").onclick=()=>
+  choixFichier("image/*",(d)=>publierStatut({texte:txt.value.trim(),image:d,deco:deco}));
+ document.getElementById("pubMusique").onclick=()=>
+  choixFichier("audio/*",(d,n)=>publierStatut({texte:txt.value.trim()||"🎵 "+n,audio:d,fond:fondChoisi,deco:deco}));
+ db.collection("statuts").orderBy("date","desc").limit(30).get().then(s=>{
+  const l=document.getElementById("listeStatuts");if(!l)return;
+  l.innerHTML=s.empty?"Aucun statut pour le moment. Sois le premier !":"";
+  s.forEach(doc=>{const st=doc.data();
+   const d=document.createElement("div");
+   d.style.cssText="border-radius:14px;padding:15px;margin:8px 0;color:#fff;background:"+(st.fond||"#063d24");
+   d.innerHTML="<b></b><div class='c'></div>";
+   d.querySelector("b").textContent="⭕ "+st.nom;
+   const c=d.querySelector(".c");
+   if(st.deco)c.innerHTML+=st.deco+"<br>";
+   if(st.image)c.innerHTML+="<img src='"+st.image+"' style='width:100%;border-radius:10px;margin-top:7px'>";
+   const p=document.createElement("p");p.textContent=st.texte||"";c.appendChild(p);
+   if(st.audio)c.innerHTML+="<audio controls src='"+st.audio+"' style='width:100%'></audio>";
+   l.appendChild(d)});
+ }).catch(e=>{const l=document.getElementById("listeStatuts");
+  if(l)l.textContent="Erreur de chargement : "+e.message});
+}
+
+// Brancher les boutons du bas sur les nouvelles pages
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,div");if(!t)return;
+ const txt=t.textContent.trim();
+ if(txt=="📰Actualité"||txt=="Actualité"){e.stopPropagation();e.preventDefault();pageActus()}
+ if(txt=="⭕Statut"||txt=="Statut"){e.stopPropagation();e.preventDefault();pageStatuts()}
+},true);
+})();
+// ===== GSIA-CHAT V41 : Musique IA visible + sons préparés à écouter/envoyer =====
+(function(){
+const SONS=[
+ {nom:"🎉 Joyeuse",type:"triangle",notes:[523,587,659,784,880,784,659,587,523,659,784,1047,880,784,659,587]},
+ {nom:"🙏 Louange",type:"sine",notes:[392,440,523,587,523,440,392,330,392,440,523,659,587,523,440,392]},
+ {nom:"🪘 Traditionnelle",type:"triangle",notes:[440,523,587,659,587,523,440,392,440,523,659,784,659,587,523,440]},
+ {nom:"🎂 Anniversaire",type:"triangle",notes:[392,392,440,392,523,494,392,392,440,392,587,523,392,392,784,659,523,494,440]},
+ {nom:"❤️ Amour",type:"sine",notes:[440,523,659,523,587,659,784,659,587,523,440,392,440,523,440,440]},
+ {nom:"🏆 Victoire GSIA",type:"square",notes:[523,523,523,659,784,784,880,784,659,784,1047,1047,880,784,659,523]}
+];
+function jouer(son,envoyer){
+ const ctx=new (window.AudioContext||window.webkitAudioContext)();
+ let rec=null,morceaux=[];
+ const dest=ctx.createMediaStreamDestination();
+ if(envoyer){rec=new MediaRecorder(dest.stream);
+  rec.ondataavailable=e=>morceaux.push(e.data);
+  rec.onstop=()=>{const r=new FileReader();
+   r.onload=()=>poster({texte:son.nom+" (Musique IA) de "+moi,type:"audio",media:r.result});
+   r.readAsDataURL(new Blob(morceaux,{type:rec.mimeType}));ctx.close()};
+  rec.start()}
+ son.notes.forEach((f,i)=>{
+  const t=ctx.currentTime+i*0.42;
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=son.type;o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.3,t+0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+  o.connect(g);g.connect(ctx.destination);g.connect(dest);
+  o.start(t);o.stop(t+0.42);
+  if(i%4==0){const b=ctx.createOscillator(),gb=ctx.createGain();
+   b.type="sine";b.frequency.value=f/2;
+   gb.gain.setValueAtTime(0.22,t);
+   gb.gain.exponentialRampToValueAtTime(0.0001,t+1.4);
+   b.connect(gb);gb.connect(ctx.destination);gb.connect(dest);
+   b.start(t);b.stop(t+1.4)}
+ });
+ const duree=son.notes.length*420+600;
+ if(envoyer)setTimeout(()=>rec.stop(),duree);
+ else setTimeout(()=>ctx.close(),duree);
+}
+const panneau=document.createElement("div");
+panneau.style.cssText="display:none;position:fixed;left:8px;right:8px;bottom:78px;z-index:58;background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.45);max-height:75dvh;overflow-y:auto";
+panneau.innerHTML="<button id='fermerSons' style='float:right;border:0;background:#eee;border-radius:50%;width:34px;height:34px'>✕</button>"
+ +"<h3 style='margin:4px 0'>🎼 Musique IA</h3><p style='color:#666;margin:0 0 10px'>Écoute un son préparé, puis envoie-le dans la discussion.</p>"
+ +SONS.map((s,i)=>"<div style='display:flex;align-items:center;gap:8px;padding:11px 4px;border-bottom:1px solid #eee'>"
+  +"<b style='flex:1'>"+s.nom+"</b>"
+  +"<button data-ecouter='"+i+"' style='border:2px solid #063d24;background:#fff;border-radius:11px;padding:9px 13px;font-weight:bold'>▶ Écouter</button>"
+  +"<button data-envoyer='"+i+"' style='border:0;background:#063d24;color:gold;border-radius:11px;padding:10px 13px;font-weight:bold'>📤 Envoyer</button></div>").join("");
+document.body.appendChild(panneau);
+panneau.querySelector("#fermerSons").onclick=()=>panneau.style.display="none";
+panneau.querySelectorAll("[data-ecouter]").forEach(b=>
+ b.onclick=()=>jouer(SONS[+b.dataset.ecouter],false));
+panneau.querySelectorAll("[data-envoyer]").forEach(b=>
+ b.onclick=()=>{panneau.style.display="none";jouer(SONS[+b.dataset.envoyer],true)});
+
+// Bouton bien visible : dans l'épingle ET dans la barre d'outils
+function poserBoutons(){
+ const menu=document.getElementById("menuPiece");
+ if(menu&&!document.getElementById("btnMusiqueIA2")){
+  const d=document.createElement("div");d.id="btnMusiqueIA2";
+  d.style.cssText="text-align:center;padding:10px;cursor:pointer;font-size:13px";
+  d.innerHTML="<span style='font-size:30px;display:block'>🎼</span>Musique IA";
+  d.onclick=()=>{menu.style.display="none";panneau.style.display="block"};
+  (menu.querySelector(".pieces")||menu).appendChild(d);
+ }
+ const barre=[...document.querySelectorAll("body > div")]
+  .find(d=>d.textContent.includes("🏆")&&d.textContent.includes("🛒"));
+ if(barre&&!document.getElementById("btnMusiqueIA3")){
+  const b=document.createElement("button");b.id="btnMusiqueIA3";
+  b.textContent="🎼 Musique IA";
+  b.style.cssText="flex:none;border:0;border-radius:20px;padding:8px 13px;background:#063d24;color:gold;font-weight:bold";
+  b.onclick=()=>panneau.style.display=
+   panneau.style.display=="block"?"none":"block";
+  barre.appendChild(b);
+ }
+}
+poserBoutons();setInterval(poserBoutons,900);
+})();
 </script></body></html>
