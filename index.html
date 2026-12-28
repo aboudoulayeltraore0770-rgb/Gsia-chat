@@ -1698,4 +1698,63 @@ function centrer(){
 }
 centrer();setInterval(centrer,400);
 })();
+// ===== GSIA-CHAT V38 : alerte privé + ✓✓ lu + en ligne =====
+(function(){
+// Alerte quand un message privé arrive
+const alerte=document.createElement("div");
+alerte.style.cssText="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:60;background:#063d24;color:#fff;border:2px solid gold;border-radius:16px;padding:13px 15px;box-shadow:0 6px 20px rgba(0,0,0,.4)";
+document.body.appendChild(alerte);
+let dernierVu=localStorage.getItem("gsia_dernier_prive")||"";
+setInterval(()=>{
+ try{
+  const prives=TOUS.filter(m=>m.salon&&m.salon.startsWith("prive:")&&
+   m.salon.includes(moi)&&m.nom!=moi);
+  if(!prives.length)return;
+  const d=prives[prives.length-1];
+  if(d.id===dernierVu)return;
+  const premier=!dernierVu;dernierVu=d.id;
+  localStorage.setItem("gsia_dernier_prive",d.id);
+  if(premier||salon===d.salon)return;
+  alerte.innerHTML="<b style='color:gold'>💬 "+d.nom+"</b><br><span></span><br><small>Touche pour ouvrir la discussion</small>";
+  alerte.querySelector("span").textContent=(d.texte||"📎 Média").slice(0,80);
+  alerte.style.display="block";
+  navigator.vibrate&&navigator.vibrate([80,50,80]);
+  alerte.onclick=()=>{alerte.style.display="none";prive(d.nom)};
+  setTimeout(()=>alerte.style.display="none",8000);
+ }catch(e){}
+},1000);
+
+// ✓✓ lu : je signale que j'ai lu, j'écoute si l'autre a lu
+let LUS={};
+try{db.collection("lus").onSnapshot(s=>{LUS={};s.forEach(d=>LUS[d.id]=d.data())})}catch(e){}
+setInterval(()=>{
+ try{
+  if(salon&&salon.startsWith("prive:")&&moi)
+   db.collection("lus").doc(salon+"|"+moi)
+    .set({quand:firebase.firestore.FieldValue.serverTimestamp()});
+  // en-tête du privé : en ligne ou pas
+  const qui=document.getElementById("qui");
+  if(autrePrive&&qui){
+   const p=(typeof PRESENCES!=="undefined")?PRESENCES[autrePrive]:null;
+   const enLigne=p&&p.vu&&Date.now()-p.vu.toDate().getTime()<120000;
+   qui.textContent="🔒 Privé avec "+autrePrive+(enLigne?" · 🟢 en ligne":" · ⚪ hors ligne");
+  }
+  // les coches sur mes messages
+  if(salon&&salon.startsWith("prive:")&&autrePrive){
+   const luAutre=LUS[salon+"|"+autrePrive];
+   const tLu=luAutre&&luAutre.quand?luAutre.quand.toDate().getTime():0;
+   const liste=TOUS.filter(m=>m.salon==salon);
+   document.querySelectorAll("#msgs .m").forEach((div,i)=>{
+    const m=liste[i];if(!m||m.nom!=moi)return;
+    const petit=div.querySelector("small");if(!petit)return;
+    const base=petit.textContent.replace(/ ✓+$/,"");
+    const lu=m.date&&tLu>m.date.toDate().getTime();
+    petit.textContent=base+(lu?" ✓✓":" ✓");
+    petit.style.color=lu?"#0a6b3c":"#666";
+    petit.style.fontWeight=lu?"bold":"normal";
+   });
+  }
+ }catch(e){}
+},1500);
+})();
 </script></body></html>
