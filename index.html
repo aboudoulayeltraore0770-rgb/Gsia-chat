@@ -2478,4 +2478,10 @@ document.addEventListener("click",function(e){
 setInterval(placer,800);
 appliquer(fonds[8]);
 })();
+// ===== GSIA-CHAT V55 : pas de reactions dans le bandeau du salon =====
+setInterval(function(){
+ var b=document.getElementById("bandeauSalon");
+ if(!b)return;
+ b.querySelectorAll("button").forEach(function(x){x.style.display="none";});
+},600);
 </script></body></html>
