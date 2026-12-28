@@ -2041,4 +2041,27 @@ function poserBoutons(){
 }
 poserBoutons();setInterval(poserBoutons,900);
 })();
+// ===== GSIA-CHAT V42 : titres visibles + vraies images actualités =====
+(function(){
+const style=document.createElement("style");
+style.textContent=
+"div[style*='z-index: 55'],div[style*='z-index: 58']{color:#222!important;text-align:left!important}"
++"div[style*='z-index: 55'] b,div[style*='z-index: 55'] h3,div[style*='z-index: 55'] h4,"
++"div[style*='z-index: 58'] b,div[style*='z-index: 58'] h3{color:#063d24!important}"
++"div[style*='z-index: 55'] p{color:#333!important}"
++"div[style*='z-index: 55'] button{text-align:center}";
+document.head.appendChild(style);
+const IMAGES={
+ gsiasport:"https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=800&q=70",
+ gsiainfos:"https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=70",
+ gsiablague:"https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800&q=70",
+ gsiaeco:"https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=70",
+ gsiaspace:"https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800&q=70"};
+setInterval(()=>{
+ document.querySelectorAll("img[src*='picsum']").forEach(img=>{
+  const cle=Object.keys(IMAGES).find(k=>img.src.includes(k));
+  if(cle)img.src=IMAGES[cle];
+ });
+},400);
+})();
 </script></body></html>
