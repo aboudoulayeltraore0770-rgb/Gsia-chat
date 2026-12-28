@@ -2295,4 +2295,12 @@ setInterval(()=>{
  });
 },600);
 })();
+// GSIA-CHAT V48 : images Réussite et Deuil corrigées
+(function(){setInterval(()=>{
+ document.querySelectorAll("img").forEach(img=>{
+  if(img.src.includes("photo-1523050854058"))
+   img.src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800&q=70";
+  if(img.src.includes("photo-1508610048659"))
+   img.src="https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=800&q=70";
+ })},500)})();
 </script></body></html>
