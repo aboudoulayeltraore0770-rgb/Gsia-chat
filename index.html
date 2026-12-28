@@ -2332,4 +2332,65 @@ if(window.caches){
   ks.forEach(function(k){caches.delete(k);});
  });
 }
+// ===== GSIA-CHAT V52 : fond, slogan et voeux differents par salon =====
+(function(){
+var fonds={
+ "Enseignants":{c:"linear-gradient(160deg,rgba(0,60,35,.88),rgba(0,110,60,.82))",s:"On ne remplace pas l'enseignant, on valorise son expertise",v:"Bonne année 2027, réussite à vos élèves 🎓"},
+ "Buzz":{c:"linear-gradient(160deg,rgba(120,20,0,.88),rgba(220,90,0,.82))",s:"Le buzz qui fait grandir, pas celui qui détruit",v:"Que ton buzz 2027 soit positif et rentable 🔥"},
+ "Général":{c:"linear-gradient(160deg,rgba(0,70,40,.88),rgba(140,110,0,.82))",s:"Avec Génie Savant d'IA, on s'en sort toujours gagnant",v:"Bonne année 2027, santé et prospérité ✨"},
+ "Entrepreneurs":{c:"linear-gradient(160deg,rgba(5,25,70,.90),rgba(120,90,0,.84))",s:"Ton idée d'aujourd'hui, ton entreprise de demain",v:"2027, l'année où ton business décolle 💼"},
+ "Influenceurs":{c:"linear-gradient(160deg,rgba(70,0,90,.88),rgba(200,40,110,.82))",s:"Influence avec valeur, brille avec respect",v:"Que ton audience grandisse en 2027 🌟"},
+ "Particuliers":{c:"linear-gradient(160deg,rgba(110,40,60,.86),rgba(230,150,170,.80))",s:"La famille d'abord, le bonheur toujours",v:"Paix, amour et bonheur en 2027 🌸"}
+};
+var d=document.createElement("div");
+d.id="fondSalon";
+d.style.cssText="position:fixed;left:0;right:0;top:170px;bottom:175px;z-index:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;transition:background .5s";
+d.innerHTML='<div style="font-size:15px;letter-spacing:4px;color:rgba(255,215,0,.85);font-weight:bold">GSIASTUDIO</div>'
++'<div id="sloganSalon" style="font-size:23px;font-weight:bold;color:rgba(255,255,255,.92);margin:14px 0;text-shadow:0 2px 8px rgba(0,0,0,.6)"></div>'
++'<div id="voeuSalon" style="font-size:16px;color:rgba(255,240,180,.95);text-shadow:0 2px 6px rgba(0,0,0,.6)"></div>';
+document.body.appendChild(d);
+var actuel="";
+function appliquer(nom){
+ if(nom==actuel||!fonds[nom])return;
+ actuel=nom;
+ d.style.background=fonds[nom].c;
+ document.getElementById("sloganSalon").textContent=fonds[nom].s;
+ document.getElementById("voeuSalon").textContent=fonds[nom].v;
+}
+document.addEventListener("click",function(e){
+ var t=(e.target.textContent||"");
+ for(var k in fonds){ if(t.indexOf(k)>-1) appliquer(k); }
+},true);
+appliquer("Général");
+})();
+// ===== GSIA-CHAT V53 : slogan visible devant le fond + IA & Business, Le Couple Apaise =====
+(function(){
+var fonds={
+ "Enseignants":{s:"🎓 On ne remplace pas l'enseignant, on valorise son expertise",v:"GSIASTUDIO vous souhaite une bonne année 2027"},
+ "Buzz":{s:"🔥 Le buzz qui fait grandir, pas celui qui détruit",v:"Que ton buzz 2027 soit positif et rentable"},
+ "Général":{s:"🏆 Avec Génie Savant d'IA, on s'en sort toujours gagnant",v:"GSIASTUDIO vous souhaite santé, réussite et prospérité en 2027"},
+ "Entrepreneurs":{s:"💼 Ton idée d'aujourd'hui, ton entreprise de demain",v:"2027, l'année où ton business décolle"},
+ "Influenceurs":{s:"🌟 Influence avec valeur, brille avec respect",v:"Que ton audience grandisse en 2027"},
+ "Particuliers":{s:"🌸 La famille d'abord, le bonheur toujours",v:"Paix, amour et bonheur en 2027"},
+ "IA & Business":{s:"🤖 L'IA au service de ton argent, pas l'inverse",v:"2027, l'année où l'IA te rapporte"},
+ "Le Couple Apaisé":{s:"❤️ Un couple apaisé, un foyer béni",v:"Amour, dialogue et paix en 2027"}
+};
+var d=document.getElementById("fondSalon");
+if(!d)return;
+d.style.cssText="position:fixed;left:8px;right:8px;top:178px;z-index:5;pointer-events:none;text-align:center;padding:8px 10px;border-radius:14px;background:rgba(0,60,35,.55);transition:all .4s";
+var actuel="";
+function appliquer(nom){
+ if(nom==actuel||!fonds[nom])return;
+ actuel=nom;
+ document.getElementById("sloganSalon").style.cssText="font-size:16px;font-weight:bold;color:#fff;margin:4px 0;text-shadow:0 1px 4px #000";
+ document.getElementById("voeuSalon").style.cssText="font-size:13px;color:#ffe9a8;text-shadow:0 1px 4px #000";
+ document.getElementById("sloganSalon").textContent=fonds[nom].s;
+ document.getElementById("voeuSalon").textContent=fonds[nom].v;
+}
+document.addEventListener("click",function(e){
+ var t=(e.target.textContent||"");
+ for(var k in fonds){ if(t.indexOf(k)>-1) appliquer(k); }
+},true);
+appliquer("Général");
+})();
 </script></body></html>
