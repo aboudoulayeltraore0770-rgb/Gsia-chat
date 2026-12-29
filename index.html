@@ -2484,4 +2484,53 @@ setInterval(function(){
  if(!b)return;
  b.querySelectorAll("button").forEach(function(x){x.style.display="none";});
 },600);
+// ===== GSIA-CHAT V56 : barre de message comme WhatsApp =====
+(function(){
+function btn(t){
+ var bs=document.querySelectorAll("button");
+ for(var i=0;i<bs.length;i++){
+   if((bs[i].textContent||"").indexOf(t)>-1)return bs[i];
+ }
+ return null;
+}
+function faire(){
+ var inp=document.querySelector('input[placeholder*="Message"],textarea[placeholder*="Message"]');
+ if(!inp||document.getElementById("barreWA"))return;
+ var barre=inp.parentNode;
+ var aa=btn("Aa"), emo=btn("😀")||btn("🙂")||btn("😊"),
+     pin=btn("📎"), mic=btn("🎤"), envoi=btn("➤")||btn("▶");
+ var pill=document.createElement("div");
+ pill.id="barreWA";
+ pill.style.cssText="flex:1;display:flex;align-items:center;background:#fff;border-radius:28px;padding:2px 6px;min-width:0";
+ barre.insertBefore(pill,inp);
+ barre.style.cssText+=";display:flex;align-items:center;gap:6px;padding:4px 6px";
+ [aa,emo].forEach(function(b){
+   if(b){b.style.cssText="background:none;border:none;font-size:19px;padding:4px;flex:none;color:#555";pill.appendChild(b);}
+ });
+ inp.style.cssText="flex:1;border:none;outline:none;background:none;font-size:16px;min-width:0;padding:10px 4px;color:#111";
+ pill.appendChild(inp);
+ if(pin){pin.style.cssText="background:none;border:none;font-size:20px;padding:4px;flex:none";pill.appendChild(pin);}
+ var cam=document.createElement("button");
+ cam.textContent="📷";
+ cam.style.cssText="background:none;border:none;font-size:20px;padding:4px;flex:none";
+ cam.onclick=function(){
+   var f=document.querySelector('input[type="file"]');
+   if(f){f.setAttribute("accept","image/*");f.click();}
+ };
+ pill.appendChild(cam);
+ [mic,envoi].forEach(function(b){
+   if(b){b.style.cssText="width:50px;height:50px;border-radius:50%;border:none;font-size:22px;flex:none;background:#7a1f3d;color:#fff";barre.appendChild(b);}
+ });
+ function basculer(){
+   var vide=!inp.value.trim();
+   if(mic)mic.style.display=vide?"block":"none";
+   if(envoi){envoi.style.display=vide?"none":"block";envoi.style.background="#128C4A";}
+ }
+ inp.addEventListener("input",basculer);
+ setInterval(basculer,700);
+ basculer();
+}
+setInterval(faire,800);
+faire();
+})();
 </script></body></html>
