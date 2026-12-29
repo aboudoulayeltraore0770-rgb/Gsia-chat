@@ -2817,4 +2817,25 @@ setTimeout(function(){
  });
 },1600);
 })();
-</script><script></script><script></script></body></html>
+</script><script>
+// ===== GSIA-CHAT V62 : barre cachee a l'accueil, visible dans le chat =====
+(function(){
+setInterval(function(){
+ var accueil=false;
+ document.querySelectorAll("button,div,a").forEach(function(e){
+   if(e.children.length===0&&(e.textContent||"").indexOf("ENTRER DANS LE CHAT")>-1){
+     var r=e.getBoundingClientRect();
+     if(r.width>0&&r.top<window.innerHeight)accueil=true;
+   }
+ });
+ var barre=document.getElementById("barreWA59");
+ if(barre)barre.style.display=accueil?"none":"flex";
+ var pan=document.getElementById("panStickers61");
+ if(pan&&accueil)pan.style.display="none";
+ document.querySelectorAll("button").forEach(function(b){
+   var t=(b.textContent||"").trim();
+   if(t==="⬆"||t==="⬇")b.style.display=accueil?"none":"block";
+ });
+},500);
+})();
+</script><script></script><script></script><script></script></body></html>
