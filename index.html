@@ -2533,4 +2533,70 @@ function faire(){
 setInterval(faire,800);
 faire();
 })();
+// ===== GSIA-CHAT V57 : Aa, emoji, stickers, epingle DANS la barre elargie =====
+(function(){
+function important(el,p,v){el.style.setProperty(p,v,"important");}
+function faire(){
+ if(document.getElementById("barreWA57"))return;
+ var inp=null,cands=document.querySelectorAll("input,textarea,[contenteditable]");
+ cands.forEach(function(e){
+   var t=(e.getAttribute("placeholder")||e.textContent||"");
+   if(t.indexOf("Message")>-1)inp=e;
+ });
+ if(!inp)return;
+ var r=inp.getBoundingClientRect(),barre=inp.parentNode;
+ var ligne=[];
+ document.querySelectorAll("button").forEach(function(b){
+   var br=b.getBoundingClientRect();
+   if(Math.abs((br.top+br.height/2)-(r.top+r.height/2))<35)ligne.push(b);
+ });
+ ligne.sort(function(a,b){return a.getBoundingClientRect().left-b.getBoundingClientRect().left;});
+ var stickers=null;
+ document.querySelectorAll("button").forEach(function(b){
+   if((b.textContent||"").indexOf("Stickers")>-1)stickers=b;
+ });
+ var pill=document.createElement("div");
+ pill.id="barreWA57";
+ pill.style.cssText="flex:1 1 auto;display:flex;align-items:center;background:#fff;border-radius:28px;padding:2px 4px;min-width:0";
+ barre.insertBefore(pill,inp);
+ important(barre,"display","flex");important(barre,"align-items","center");
+ important(barre,"gap","6px");important(barre,"width","100%");
+ important(barre,"box-sizing","border-box");important(barre,"padding","4px 6px");
+ var mic=null,envoi=ligne[ligne.length-1];
+ ligne.slice(0,-2).forEach(function(b){
+   important(b,"background","none");important(b,"border","none");
+   important(b,"width","38px");important(b,"height","42px");
+   important(b,"font-size","20px");important(b,"flex","none");
+   important(b,"padding","2px");important(b,"color","#333");
+   pill.appendChild(b);
+ });
+ if(stickers){
+   stickers.textContent="🌸";
+   important(stickers,"background","none");important(stickers,"border","none");
+   important(stickers,"width","38px");important(stickers,"height","42px");
+   important(stickers,"font-size","20px");important(stickers,"flex","none");
+   pill.appendChild(stickers);
+ }
+ important(inp,"flex","1 1 auto");important(inp,"min-width","40px");
+ important(inp,"border","none");important(inp,"background","none");
+ important(inp,"font-size","16px");important(inp,"color","#111");
+ important(inp,"padding","10px 2px");important(inp,"outline","none");
+ pill.appendChild(inp);
+ mic=ligne[ligne.length-2];
+ [mic,envoi].forEach(function(b){
+   if(!b)return;
+   important(b,"width","50px");important(b,"height","50px");
+   important(b,"border-radius","50%");important(b,"flex","none");
+   important(b,"font-size","22px");barre.appendChild(b);
+ });
+ function basculer(){
+   var vide=!(inp.value||inp.textContent||"").trim();
+   if(mic)important(mic,"display",vide?"block":"none");
+   if(envoi)important(envoi,"display",vide?"none":"block");
+ }
+ inp.addEventListener("input",basculer);
+ setInterval(basculer,700);basculer();
+}
+setInterval(faire,800);faire();
+})();
 </script></body></html>
