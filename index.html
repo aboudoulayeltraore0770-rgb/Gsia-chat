@@ -2655,4 +2655,58 @@ function faire(){
 }
 setInterval(faire,800);faire();
 })();
+// ===== GSIA-CHAT V59 : barre WhatsApp sans condition =====
+(function(){
+function chercher(txt){
+ var t=null;
+ document.querySelectorAll("button,div,span,a").forEach(function(e){
+   if(e.children.length===0&&(e.textContent||"").trim().indexOf(txt)>-1)t=e;
+ });
+ return t;
+}
+function faire(){
+ if(document.getElementById("barreWA59"))return;
+ var barre=document.createElement("div");
+ barre.id="barreWA59";
+ barre.style.cssText="position:fixed;left:0;right:0;bottom:56px;z-index:99999;display:flex;align-items:center;gap:6px;padding:5px 6px;background:#064e2b;box-sizing:border-box";
+ barre.innerHTML='<div style="flex:1;display:flex;align-items:center;background:#fff;border-radius:28px;padding:2px 4px;min-width:0">'
+ +'<button id="w59Aa" style="background:none;border:none;font-size:16px;font-weight:bold;width:38px;height:42px;flex:none;color:#333">Aa</button>'
+ +'<button id="w59Emo" style="background:none;border:none;font-size:22px;width:38px;height:42px;flex:none">😀</button>'
+ +'<input id="w59Inp" placeholder="Message.." style="flex:1;min-width:40px;border:none;outline:none;background:none;font-size:16px;color:#111;padding:10px 2px">'
+ +'<button id="w59Pin" style="background:none;border:none;font-size:21px;width:38px;height:42px;flex:none">📎</button>'
+ +'<button id="w59Stk" style="background:none;border:none;font-size:21px;width:38px;height:42px;flex:none">🌸</button>'
+ +'</div>'
+ +'<button id="w59Mic" style="width:50px;height:50px;border-radius:50%;border:none;background:#7a1f3d;color:#fff;font-size:22px;flex:none">🎤</button>'
+ +'<button id="w59Env" style="width:50px;height:50px;border-radius:50%;border:none;background:#128C4A;color:#fff;font-size:22px;flex:none;display:none">➤</button>';
+ document.body.appendChild(barre);
+ var w=document.getElementById("w59Inp");
+ function brancher(id,txt){
+   document.getElementById(id).onclick=function(){
+     var el=chercher(txt); if(el)el.click();
+   };
+ }
+ brancher("w59Aa","Aa");brancher("w59Emo","😀");
+ brancher("w59Pin","📎");brancher("w59Stk","Stickers");
+ brancher("w59Mic","🎤");
+ w.addEventListener("input",function(){
+   var vide=!w.value.trim();
+   document.getElementById("w59Mic").style.display=vide?"block":"none";
+   document.getElementById("w59Env").style.display=vide?"none":"block";
+ });
+ document.getElementById("w59Env").onclick=function(){
+   var inp=null;
+   document.querySelectorAll("input,textarea,[contenteditable]").forEach(function(e){
+     if(e.id!=="w59Inp"&&e.getBoundingClientRect().top>window.innerHeight-220)inp=e;
+   });
+   if(inp){
+     if("value" in inp)inp.value=w.value;else inp.textContent=w.value;
+     inp.dispatchEvent(new Event("input",{bubbles:true}));
+   }
+   var envoi=chercher("➤")||chercher("▶");
+   if(envoi)envoi.click();
+   w.value="";w.dispatchEvent(new Event("input"));
+ };
+}
+setTimeout(faire,1200);
+})();
 </script></body></html>
