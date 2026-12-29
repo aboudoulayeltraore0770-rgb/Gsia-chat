@@ -2710,4 +2710,47 @@ function faire(){
 }
 setTimeout(faire,1200);
 })();
-</script></body></html>
+</script><script>
+// ===== GSIA-CHAT V60 : brancher la barre sur les vrais anciens boutons =====
+(function(){
+function chercher(txt){
+ var t=null;
+ document.querySelectorAll("button,div,span,a").forEach(function(e){
+   if(e.closest("#barreWA59"))return;
+   if(e.children.length===0&&(e.textContent||"").trim().indexOf(txt)>-1)t=e;
+ });
+ return t;
+}
+function brancher(id,txt){
+ var b=document.getElementById(id);
+ if(b)b.onclick=function(){var el=chercher(txt);if(el)el.click();};
+}
+setTimeout(function(){
+ brancher("w59Aa","Aa");
+ brancher("w59Emo","😀");
+ brancher("w59Pin","📎");
+ brancher("w59Stk","Stickers");
+ brancher("w59Mic","🎤");
+ var w=document.getElementById("w59Inp");
+ var env=document.getElementById("w59Env");
+ if(!w||!env)return;
+ env.onclick=function(){
+   var inp=null;
+   document.querySelectorAll("input,textarea,[contenteditable]").forEach(function(e){
+     if(e.closest("#barreWA59"))return;
+     if(e.getBoundingClientRect().top>window.innerHeight-260)inp=e;
+   });
+   if(inp){
+     inp.focus();
+     if("value" in inp)inp.value=w.value;else inp.textContent=w.value;
+     inp.dispatchEvent(new Event("input",{bubbles:true}));
+     inp.dispatchEvent(new Event("change",{bubbles:true}));
+   }
+   var envoi=chercher("➤")||chercher("▶")||chercher("Envoyer");
+   if(envoi)envoi.click();
+   else if(inp)inp.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+   w.value="";w.dispatchEvent(new Event("input"));
+ };
+},1500);
+})();
+</script><script></script></body></html>
