@@ -2599,4 +2599,60 @@ function faire(){
 }
 setInterval(faire,800);faire();
 })();
+// ===== GSIA-CHAT V58 : nouvelle barre WhatsApp complete par-dessus l'ancienne =====
+(function(){
+function chercher(txt){
+ var trouve=null;
+ document.querySelectorAll("button,div,span,a").forEach(function(e){
+   if(e.children.length===0&&(e.textContent||"").trim().indexOf(txt)>-1)trouve=e;
+ });
+ return trouve;
+}
+function faire(){
+ if(document.getElementById("barreWA58"))return;
+ var inp=null;
+ document.querySelectorAll("input,textarea").forEach(function(e){
+   if((e.getAttribute("placeholder")||"").indexOf("Message")>-1)inp=e;
+ });
+ if(!inp)return;
+ var aa=chercher("Aa"),emo=chercher("😀")||chercher("🙂"),
+     pin=chercher("📎"),stk=chercher("Stickers"),
+     mic=chercher("🎤"),envoi=chercher("➤")||chercher("▶");
+ var barre=document.createElement("div");
+ barre.id="barreWA58";
+ barre.style.cssText="position:fixed;left:0;right:0;bottom:56px;z-index:9999;display:flex;align-items:center;gap:6px;padding:5px 6px;background:#064e2b;box-sizing:border-box";
+ barre.innerHTML='<div style="flex:1;display:flex;align-items:center;background:#fff;border-radius:28px;padding:2px 4px;min-width:0">'
+ +'<button id="waAa" style="background:none;border:none;font-size:16px;font-weight:bold;width:38px;height:42px;flex:none;color:#333">Aa</button>'
+ +'<button id="waEmo" style="background:none;border:none;font-size:22px;width:38px;height:42px;flex:none">😀</button>'
+ +'<input id="waInp" placeholder="Message.." style="flex:1;min-width:40px;border:none;outline:none;background:none;font-size:16px;color:#111;padding:10px 2px">'
+ +'<button id="waPin" style="background:none;border:none;font-size:21px;width:38px;height:42px;flex:none">📎</button>'
+ +'<button id="waStk" style="background:none;border:none;font-size:21px;width:38px;height:42px;flex:none">🌸</button>'
+ +'</div>'
+ +'<button id="waMic" style="width:50px;height:50px;border-radius:50%;border:none;background:#7a1f3d;color:#fff;font-size:22px;flex:none">🎤</button>'
+ +'<button id="waEnv" style="width:50px;height:50px;border-radius:50%;border:none;background:#128C4A;color:#fff;font-size:22px;flex:none;display:none">➤</button>';
+ document.body.appendChild(barre);
+ var zone=inp.parentNode;
+ if(zone)zone.style.setProperty("visibility","hidden","important");
+ var w=document.getElementById("waInp");
+ function clic(el){return function(){if(el)el.click();};}
+ document.getElementById("waAa").onclick=clic(aa);
+ document.getElementById("waEmo").onclick=clic(emo);
+ document.getElementById("waPin").onclick=clic(pin);
+ document.getElementById("waStk").onclick=clic(stk);
+ document.getElementById("waMic").onclick=clic(mic);
+ w.addEventListener("input",function(){
+   var vide=!w.value.trim();
+   document.getElementById("waMic").style.display=vide?"block":"none";
+   document.getElementById("waEnv").style.display=vide?"none":"block";
+ });
+ document.getElementById("waEnv").onclick=function(){
+   inp.value=w.value;
+   inp.dispatchEvent(new Event("input",{bubbles:true}));
+   if(envoi)envoi.click();
+   w.value="";
+   w.dispatchEvent(new Event("input"));
+ };
+}
+setInterval(faire,800);faire();
+})();
 </script></body></html>
