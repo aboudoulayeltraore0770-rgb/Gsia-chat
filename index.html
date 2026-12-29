@@ -2763,7 +2763,7 @@ setTimeout(function(){
  setInterval(function(){
    document.querySelectorAll("input,textarea").forEach(function(e){
      if(e.closest("#barreWA59"))return;
-     if(e.value&&e.getBoundingClientRect().top>window.innerHeight-400){
+     if(e.value&&!/[A-Za-zÀ-ÿ0-9 ]/.test(e.value)&&e.getBoundingClientRect().top>window.innerHeight-400){
        w.value+=e.value;e.value="";
        w.dispatchEvent(new Event("input"));w.focus();
      }
