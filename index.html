@@ -2753,4 +2753,68 @@ setTimeout(function(){
  };
 },1500);
 })();
-</script><script></script></body></html>
+</script><script>
+// ===== GSIA-CHAT V61 : emoji dans la barre + stickers mots + fleches haut/bas =====
+(function(){
+setTimeout(function(){
+ var w=document.getElementById("w59Inp");
+ if(!w)return;
+ // 1) l'emoji choisi arrive dans la nouvelle barre
+ setInterval(function(){
+   document.querySelectorAll("input,textarea").forEach(function(e){
+     if(e.closest("#barreWA59"))return;
+     if(e.value&&e.getBoundingClientRect().top>window.innerHeight-400){
+       w.value+=e.value;e.value="";
+       w.dispatchEvent(new Event("input"));w.focus();
+     }
+   });
+ },400);
+ // 2) stickers en mots gras
+ var mots=[
+  ["🎉 BIENVENUE !","#0a7a3d"],["👋 AU REVOIR !","#555"],
+  ["🙏 MERCI BEAUCOUP !","#b8860b"],["👏 BRAVO !","#0a7a3d"],
+  ["⭐ EXCELLENT !","#b8860b"],["❤️ JE T'AIME !","#c2185b"],
+  ["😂 MDR !!!","#e65100"],["🤣 TROP DRÔLE !","#e65100"],
+  ["😡 JE SUIS FÂCHÉ !","#c62828"],["😤 ÇA SUFFIT !","#c62828"],
+  ["😠 PAS CONTENT !","#c62828"],["🥳 ENFIN !!!","#6a1b9a"],
+  ["🎊 FÉLICITATIONS !","#6a1b9a"],["💪 COURAGE !","#1565c0"],
+  ["🤲 AMEN !","#0a7a3d"],["🌙 BONNE NUIT !","#283593"]
+ ];
+ var pan=document.createElement("div");
+ pan.id="panStickers61";
+ pan.style.cssText="position:fixed;left:6px;right:6px;bottom:170px;z-index:99998;background:#fff;border-radius:18px;padding:10px;display:none;grid-template-columns:1fr 1fr;gap:8px;box-shadow:0 4px 20px rgba(0,0,0,.4);max-height:46vh;overflow:auto";
+ mots.forEach(function(m){
+   var b=document.createElement("button");
+   b.textContent=m[0];
+   b.style.cssText="font-weight:900;font-size:16px;color:"+m[1]+";background:#f4f8f4;border:2px solid "+m[1]+";border-radius:14px;padding:12px 4px";
+   b.onclick=function(){
+     w.value=m[0];
+     w.dispatchEvent(new Event("input"));
+     pan.style.display="none";
+     document.getElementById("w59Env").click();
+   };
+   pan.appendChild(b);
+ });
+ document.body.appendChild(pan);
+ var stk=document.getElementById("w59Stk");
+ if(stk)stk.onclick=function(){
+   pan.style.display=pan.style.display==="grid"?"none":"grid";
+ };
+ // 3) fleches haut / bas de la discussion
+ function conteneur(){
+   var m=document.querySelector(".m");
+   return m?m.parentNode:document.scrollingElement;
+ }
+ [["⬆",0,"215px"],["⬇",1,"165px"]].forEach(function(f){
+   var b=document.createElement("button");
+   b.textContent=f[0];
+   b.style.cssText="position:fixed;right:8px;bottom:"+f[2]+";z-index:99997;width:42px;height:42px;border-radius:50%;border:2px solid #FFD700;background:rgba(0,70,40,.85);color:#fff;font-size:19px";
+   b.onclick=function(){
+     var c=conteneur();
+     c.scrollTo({top:f[1]?c.scrollHeight:0,behavior:"smooth"});
+   };
+   document.body.appendChild(b);
+ });
+},1600);
+})();
+</script><script></script><script></script></body></html>
